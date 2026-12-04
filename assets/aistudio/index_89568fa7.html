@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PORTFOLIO | 前田清斗</title>
+  <meta name="description" content="前田清斗のポートフォリオサイト。ゲームプログラマ（クライアント / ツール開発）。Unity / C++ / エディタ拡張などの制作実績・動画・ビルド・GitHubリンクを掲載。" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="nav-logo">PORTFOLIO</a>
+      <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#works">Works</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button class="hamburger" id="hamburger" aria-label="メニュー">&#9776;</button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#home" class="mobile-link">Home</a>
+      <a href="#works" class="mobile-link">Works</a>
+      <a href="#about" class="mobile-link">About</a>
+      <a href="#contact" class="mobile-link">Contact</a>
+    </div>
+  </header>
+
+
+  <!-- ========== CHAPTER MINIMAP (現在地インジケーター) ========== -->
+  <nav class="chapter-minimap" aria-label="ページ目次">
+    <a href="#home" class="minimap-item active" data-section="home"><span class="minimap-dot"></span><span class="minimap-label">00 // TOP</span></a>
+    <a href="#works" class="minimap-item" data-section="works"><span class="minimap-dot"></span><span class="minimap-label">01 // WORKS</span></a>
+    <a href="#architecture" class="minimap-item" data-section="architecture"><span class="minimap-dot"></span><span class="minimap-label">02 // DIFF</span></a>
+    <a href="#about" class="minimap-item" data-section="about"><span class="minimap-dot"></span><span class="minimap-label">03 // ABOUT</span></a>
+    <a href="#contact" class="minimap-item" data-section="contact"><span class="minimap-dot"></span><span class="minimap-label">04 // CONTACT</span></a>
+  </nav>
+
+  <!-- ========== HERO ========== -->
+  <section class="hero" id="home">
+    <div class="container hero-simple">
+      <p class="hero-role-label">ゲームプログラマ（クライアント / ツール開発） — 2028年卒見込</p>
+      <h1 class="hero-title">前田 清斗<span class="hero-title-en">Maeda Kiyoto</span></h1>
+      <p class="hero-desc">
+        Unity・C++を用いたゲーム実装と、開発効率を高めるエディタ拡張・基盤設計に取り組んでいます。
+      </p>
+      <div class="hero-buttons">
+        <a href="#works" class="btn btn-primary">制作実績を見る ↓</a>
+        <button type="button" class="btn btn-secondary open-pr-modal-btn">自己PRを見る</button>
+        <a href="https://github.com/kiyochann" target="_blank" rel="noopener" class="btn-link">GitHub (@kiyochann)</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== WORKS ========== -->
+  <section class="section" id="works">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Works <span class="section-title-accent">/ 制作実績</span></h2>
+        <p class="section-desc">これまでに開発したゲームおよびエディタ拡張ツールです。</p>
+      </div>
+
+      <!-- ==============================================
+           ★ 目玉作品 (FEATURED WORK - 特大表示)
+           ============================================== -->
+      <article class="featured-work" data-improvement="現在はUPM経由での導入に対応済みですが、今後はノードグラフ上のデバッグ再生（現在実行中ノードのハイライト）や、テストカバレッジの拡充を進めたいと考えています。">
+        <div class="featured-thumb" id="thumb-featured-dialogue">
+          <video src="https://purkinako-spec.github.io/ShareRepository/dialogueSystem.mp4" poster="images/dialogue.png" autoplay muted loop playsinline preload="metadata"></video>
+          <button type="button" class="thumb-play-overlay play-video-btn" data-youtube="ML_tuBJDlZA" data-target="thumb-featured-dialogue" aria-label="動画を再生">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+        </div>
+        <div class="featured-body">
+          <div class="featured-badge-row">
+            <span class="badge-featured">PICKUP WORK</span>
+            <span class="badge-genre">Tool / Unity エディタ拡張</span>
+          </div>
+          <h3 class="featured-title">DialogueSystem</h3>
+          <div class="featured-meta">
+            <span>制作期間: 2カ月〜</span>
+            <span>担当: 個人開発（全機能）</span>
+          </div>
+          <p class="featured-desc">
+            Unity 向けのモジュール式ノードベース会話システム（UPMパッケージ対応）。コア機能（DialogueCore）と各種プラグイン（DialoguePlugins）を分離し、立ち絵・音声・分岐・演出コマンド・フォント切替・非破壊ローカライズなどを柔軟に拡張できます。
+          </p>
+          <div class="featured-points">
+            <div class="featured-points-title">技術的こだわり・工夫点</div>
+            非エンジニアでも直感的に会話分岐を構築できるノードベースのエディタUIに加え、インライン演出コマンド解析や外部ローカライズ差し替え用インターフェース（IDialogueTextResolver）を実装。Git URL から UPM 経由で即座に導入できるパッケージ設計を実現しました。
+          </div>
+          <div class="work-tags">
+            <span class="tag">Unity</span>
+            <span class="tag">C#</span>
+            <span class="tag">エディタ拡張</span>
+            <span class="tag">ノードベースUI</span>
+            <span class="tag">UPMパッケージ</span>
+          </div>
+          <div class="work-links">
+            <button type="button" class="work-btn work-btn-detail">詳細を見る →</button>
+            <a href="https://youtu.be/ML_tuBJDlZA" target="_blank" rel="noopener" class="work-btn work-btn-video">
+              YouTube
+            </a>
+            <a href="https://github.com/kiyochann/DialogueSystem" target="_blank" rel="noopener" class="work-btn work-btn-github">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==============================================
+           一般作品一覧 (グリッド表示)
+           ============================================== -->
+      <div class="works-grid">
+
+        <!-- ===== 新規1. UnityDrawingSystem ===== -->
+        <article class="work-card work-card--wide" data-improvement="高解像度キャンバスでのブラシ連続描画時のGPU負荷軽減（CommandBufferのバッチ化）と、モバイル端末でのペン入力レイテンシ改善が今後の課題です。">
+          <div class="work-thumb" id="thumb-drawing">
+            <video src="https://purkinako-spec.github.io/ShareRepository/UnityDrawingSystem.mp4" poster="images/drawing.png" autoplay muted loop playsinline preload="metadata"></video>
+            <div class="work-thumb-overlay">
+              <span class="badge-genre">Tool / Package</span>
+            </div>
+            <button type="button" class="thumb-play-overlay play-video-btn" data-video="https://purkinako-spec.github.io/ShareRepository/UnityDrawingSystem.mp4" data-target="thumb-drawing" aria-label="動画を再生">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+          </div>
+          <div class="work-body">
+            <h3 class="work-title">UnityDrawingSystem</h3>
+            <div class="work-meta-row">
+              <span class="work-meta-item">担当: 個人開発</span>
+            </div>
+            <p class="work-desc">
+              他のUnityプロジェクトにUPM経由で簡単にインポートできる汎用お絵描きシステムパッケージ。ペンタブ筆圧検知、2D/3D両対応、レイヤー合成、Undo/Redo、PNG/JPG/SVGエクスポート、類似度採点システムを備えています。
+            </p>
+            <div class="work-points">
+              <div class="work-points-title">工夫・アピール点</div>
+              プレハブ配置だけで即座に導入できる設計と、Commandパターンによる無制限Undo/Redo、SSIMやIoUを用いたリアルタイム類似度採点・差分ヒートマップ生成を実装しました。
+            </div>
+            <div class="work-tags">
+              <span class="tag">Unity</span>
+              <span class="tag">C#</span>
+              <span class="tag">UPMパッケージ</span>
+              <span class="tag">GPUシェーダー</span>
+            </div>
+            <div class="work-links">
+              <button type="button" class="work-btn work-btn-detail">詳細を見る →</button>
+              <a href="https://purkinako-spec.github.io/ShareRepository/UnityDrawingSystem.mp4" target="_blank" rel="noopener" class="work-btn work-btn-video">
+                Video
+              </a>
+              <a href="https://github.com/purkinako-spec/UnityDrawingSystem" target="_blank" rel="noopener" class="work-btn work-btn-github">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                GitHub
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- ===== 新規2. Monochrome ===== -->
+        <article class="work-card" data-improvement="検証用プロジェクトのため、今後は本開発プロジェクトへの基盤移植と、UIナビゲーション周りの自動テスト整備を進める予定です。"">
+          <div class="work-thumb" id="thumb-monochrome">
+            <video src="https://purkinako-spec.github.io/ShareRepository/MonochromeTextanimTest.mp4" poster="images/monochrome.png" autoplay muted loop playsinline preload="metadata"></video>
+            <div class="work-thumb-overlay">
+              <span class="badge-genre">Adventure / Team</span>
+            </div>
+            <button type="button" class="thumb-play-overlay play-video-btn" data-video="https://purkinako-spec.github.io/ShareRepository/MonochromeTextanimTest.mp4" data-target="thumb-monochrome" aria-label="動画を再生">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+          </div>
+          <div class="work-body">
+            <h3 class="work-title">Monochrome</h3>
+            <div class="work-meta-row">
+              <span class="work-meta-item">担当: プログラム全般（学外チーム制作）</span>
+            </div>
+            <p class="work-desc">
+              学校外のデザイナー・プランナーと協力して制作中のアドベンチャーゲームの実装基盤プロジェクト。会話・エリア遷移・ミニゲーム連動やマルチデバイス入力基盤を構築しています。
+            </p>
+            <div class="work-points">
+              <div class="work-points-title">工夫・アピール点</div>
+              Time.timeScaleに依存しないコンポーネント単位の停止・Additiveシーン遷移と、ビットフラグ方式のActionBlockerによる多重操作ロックの一元管理を実装しました。
+            </div>
+            <div class="work-tags">
+              <span class="tag">Unity</span>
+              <span class="tag">C#</span>
+              <span class="tag">チーム開発</span>
+              <span class="tag">New Input System</span>
+            </div>
+            <div class="work-links">
+              <button type="button" class="work-btn work-btn-detail">詳細を見る →</button>
+              <a href="https://purkinako-spec.github.io/ShareRepository/MonochromeTextanimTest.mp4" target="_blank" rel="noopener" class="work-btn work-btn-video">
+                Video
+              </a>
+              <a href="https://github.com/purkinako-spec/Monochrome" target="_blank" rel="noopener" class="work-btn work-btn-github">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                GitHub
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- ===== 1. ロボット相撲シミュレータ ===== -->
+        <article class="work-card" data-improvement="現在はスクリプティング機能が中心でゲームループが未完成なため、今後はセンサ種類の拡充とステージ・対戦AIの作り込みを進めたいです。"">
+          <div class="work-thumb" id="thumb-robot">
+            <video src="https://purkinako-spec.github.io/ShareRepository/Robot.mp4" poster="images/robot.png" autoplay muted loop playsinline preload="metadata"></video>
+            <div class="work-thumb-overlay">
+              <span class="badge-genre">Simulation</span>
+            </div>
+            <button type="button" class="thumb-play-overlay play-video-btn" data-youtube="GhKgn-QVFMM" data-target="thumb-robot" aria-label="動画を再生">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+          </div>
+          <div class="work-body">
+            <h3 class="work-title">ロボット相撲シミュレータ</h3>
+            <div class="work-meta-row">
+              <span class="work-meta-item">制作期間: 2カ月</span>
+              <span class="work-meta-item">担当: 個人開発</span>
+            </div>
+            <p class="work-desc">
+              実競技「ロボット相撲」の動作原理をゲーム感覚でスクリプティングして学べるシリアスゲーム。高校時代の部活動の経験をもとに開発。
+            </p>
+            <div class="work-points">
+              <div class="work-points-title">工夫・アピール点</div>
+              改行や空白を含むフリーテキスト入力から命令語と引数を安全に取り出す字句解析器を自作し、トークン配列の境界チェックで配列外参照を防止。実競技のロボットに合わせて車輪・センサ配置や挙動を忠実に再現しました。
+            </div>
+            <div class="work-tags">
+              <span class="tag">Unity</span>
+              <span class="tag">C#</span>
+              <span class="tag">構文解析 (Parser)</span>
+              <span class="tag">シミュレーション</span>
+            </div>
+            <div class="work-links">
+              <button type="button" class="work-btn work-btn-detail">詳細を見る →</button>
+              <a href="https://youtu.be/GhKgn-QVFMM" target="_blank" rel="noopener" class="work-btn work-btn-video">
+                YouTube
+              </a>
+              <a href="https://github.com/kiyochann/RobotSumoSimulator/blob/main/Build.zip" target="_blank" rel="noopener" class="work-btn work-btn-build">
+                Build (.zip)
+              </a>
+              <a href="https://github.com/kiyochann/RobotSumoSimulator" target="_blank" rel="noopener" class="work-btn work-btn-github">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                GitHub
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- ===== 2. 帰り路(チーム制作) ===== -->
+        <article class="work-card" data-improvement="長期チーム制作の中で会話・音響の個別実装から汎用システム化の重要性を学びました。ここで得た設計知見を DialogueSystem の開発に活かしています。"">
+          <div class="work-thumb" id="thumb-kaerimiti">
+            <video src="https://purkinako-spec.github.io/ShareRepository/kaerimiti.mp4" poster="images/kaerimiti.png" autoplay muted loop playsinline preload="metadata"></video>
+            <div class="work-thumb-overlay">
+              <span class="badge-genre">Casual Horror</span>
+            </div>
+            <button type="button" class="thumb-play-overlay play-video-btn" data-youtube="275uJzGWrTo" data-target="thumb-kaerimiti" aria-label="動画を再生">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+          </div>
+          <div class="work-body">
+            <h3 class="work-title">帰り路 (チーム制作)</h3>
+            <div class="work-meta-row">
+              <span class="work-meta-item">制作期間: 8カ月〜</span>
+              <span class="work-meta-item">担当: ゲームプレイ, サウンド</span>
+            </div>
+            <p class="work-desc">
+              学内チームで制作中のホラーアドベンチャーゲーム。不気味な夜道を帰りながら展開されるストーリー体験。
+            </p>
+            <div class="work-points">
+              <div class="work-points-title">工夫・アピール点</div>
+              会話関係のシステム設計および没入感・恐怖感を引き立てるサウンドシステムの設計・実装を担当。
+            </div>
+            <div class="work-tags">
+              <span class="tag">Unity</span>
+              <span class="tag">C#</span>
+              <span class="tag">チーム開発</span>
+              <span class="tag">サウンドシステム</span>
+            </div>
+            <div class="work-links">
+              <button type="button" class="work-btn work-btn-detail">詳細を見る →</button>
+              <a href="https://youtu.be/275uJzGWrTo" target="_blank" rel="noopener" class="work-btn work-btn-video">
+                YouTube
+              </a>
+              <a href="https://purkinako-spec.github.io/ShareRepository/kaerimiti.zip" target="_blank" rel="noopener" class="work-btn work-btn-build">
+                Build (.zip)
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- ===== 3. ShootingGame（C++ 2D） ===== -->
+        <article class="work-card" data-improvement="敵の弾幕生成時に都度メモリ確保を行っていたため、オブジェクトプーリングを導入してGC・メモリ断片化を抑える設計へ改善したいです。"">
+          <div class="work-thumb" id="thumb-shooting">
+            <video src="https://purkinako-spec.github.io/ShareRepository/Shooting.mp4" poster="images/shooting.png" autoplay muted loop playsinline preload="metadata"></video>
+            <div class="work-thumb-overlay">
+              <span class="badge-genre">2.5D Shooting</span>
+            </div>
+            <button type="button" class="thumb-play-overlay play-video-btn" data-video="https://purkinako-spec.github.io/ShareRepository/Shooting.mp4" data-target="thumb-shooting" aria-label="動画を再生">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+          </div>
+          <div class="work-body">
+            <h3 class="work-title">ShootingGame（C++ 2D）</h3>
+            <div class="work-meta-row">
+              <span class="work-meta-item">制作期間: 2カ月</span>
+              <span class="work-meta-item">担当: 個人開発</span>
+            </div>
+            <p class="work-desc">
+              C++（Siv3D）を用いて制作した2.5次元シューティングゲーム。クラス設計を綿密に行い、ポリモーフィズムや継承、protected などのアクセス制御を実践的に活用しました。
+            </p>
+            <div class="work-points">
+              <div class="work-points-title">工夫・アピール点</div>
+              完全な2D画面上で3軸それぞれのサイズをクラスに持たせることで当たり判定の複雑化を防ぎ、各エンティティのサイズ変更にも柔軟に対応できる設計を実現しました。
+            </div>
+            <div class="work-tags">
+              <span class="tag">C++</span>
+              <span class="tag">オブジェクト指向 (OOP)</span>
+              <span class="tag">クラス設計</span>
+            </div>
+            <div class="work-links">
+              <button type="button" class="work-btn work-btn-detail">詳細を見る →</button>
+              <a href="https://purkinako-spec.github.io/ShareRepository/Shooting.mp4" target="_blank" rel="noopener" class="work-btn work-btn-video">
+                Video
+              </a>
+              <a href="https://kiyochann.github.io/downloads/ShootingGame.zip" target="_blank" rel="noopener" class="work-btn work-btn-build">
+                Build (.zip)
+              </a>
+              <a href="https://github.com/kiyochann/ShootingGame" target="_blank" rel="noopener" class="work-btn work-btn-github">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                GitHub
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- ===== 4. FASTAWAY ===== -->
+        <article class="work-card" data-improvement="ゲームジャム特有の短納期の中で全ステージを実装できましたが、ボスAIの行動定義をコード直書きからデータ駆動（JSON等）にするとさらに拡張しやすくなります。"">
+          <div class="work-thumb" id="thumb-fastaway">
+            <video src="https://purkinako-spec.github.io/ShareRepository/run.mp4" poster="images/fastaway.png" autoplay muted loop playsinline preload="metadata"></video>
+            <div class="work-thumb-overlay">
+              <span class="badge-genre">Run Action</span>
+            </div>
+            <button type="button" class="thumb-play-overlay play-video-btn" data-video="https://purkinako-spec.github.io/ShareRepository/run.mp4" data-target="thumb-fastaway" aria-label="動画を再生">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+          </div>
+          <div class="work-body">
+            <h3 class="work-title">FASTAWAY</h3>
+            <div class="work-meta-row">
+              <span class="work-meta-item">制作期間: 1カ月</span>
+              <span class="work-meta-item">担当: 全てのプログラミング</span>
+            </div>
+            <p class="work-desc">
+              学内ゲームジャムにて制作した横スクロールランアクション。JavaScriptとWWS.jsライブラリを用いて開発。
+            </p>
+            <div class="work-points">
+              <div class="work-points-title">工夫・アピール点</div>
+              短期間ながら7つのステージを制作。各ステージに固有の敵と、それぞれ独自行動パターンを持つボスAIを実装してボリュームを創出。
+            </div>
+            <div class="work-tags">
+              <span class="tag">JavaScript</span>
+              <span class="tag">WWS.js</span>
+              <span class="tag">ゲームジャム</span>
+              <span class="tag">ボスAI</span>
+            </div>
+            <div class="work-links">
+              <button type="button" class="work-btn work-btn-detail">詳細を見る →</button>
+              <a href="https://purkinako-spec.github.io/ShareRepository/run.mp4" target="_blank" rel="noopener" class="work-btn work-btn-video">
+                Video
+              </a>
+              <a href="https://kiyochann.github.io/downloads/FAST_AWAY.zip" target="_blank" rel="noopener" class="work-btn work-btn-build">
+                Build (.zip)
+              </a>
+              <a href="https://github.com/kiyochann/FastAWay" target="_blank" rel="noopener" class="work-btn work-btn-github">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                GitHub
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- ===== 5. 倉庫番の再現 ===== -->
+        <article class="work-card" data-improvement="基本メカニクスの再現は達成できましたが、今後はUndo（手戻し）機能やステージエディタを追加してパズルとしての完成度を高めたいです。"">
+          <div class="work-thumb" id="thumb-soukoban">
+            <video src="https://purkinako-spec.github.io/ShareRepository/sokoban.mp4" poster="images/soukoban.png" autoplay muted loop playsinline preload="metadata"></video>
+            <div class="work-thumb-overlay">
+              <span class="badge-genre">Puzzle</span>
+            </div>
+            <button type="button" class="thumb-play-overlay play-video-btn" data-video="https://purkinako-spec.github.io/ShareRepository/sokoban.mp4" data-target="thumb-soukoban" aria-label="動画を再生">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+          </div>
+          <div class="work-body">
+            <h3 class="work-title">倉庫番の再現</h3>
+            <div class="work-meta-row">
+              <span class="work-meta-item">制作期間: 1カ月</span>
+              <span class="work-meta-item">担当: 個人開発</span>
+            </div>
+            <p class="work-desc">
+              Unityを用いて「倉庫番」のゲーム挙動を忠実に再現。ゲーム細部の観察力と実装力を高める目的で制作。
+            </p>
+            <div class="work-points">
+              <div class="work-points-title">工夫・アピール点</div>
+              プレイヤーや箱の移動の違和感を徹底的に排除するため、移動や押す挙動のパラメータを細部までチューニング。
+            </div>
+            <div class="work-tags">
+              <span class="tag">Unity</span>
+              <span class="tag">C#</span>
+              <span class="tag">ゲームメカニクス</span>
+            </div>
+            <div class="work-links">
+              <button type="button" class="work-btn work-btn-detail">詳細を見る →</button>
+              <a href="https://purkinako-spec.github.io/ShareRepository/sokoban.mp4" target="_blank" rel="noopener" class="work-btn work-btn-video">
+                Video
+              </a>
+              <a href="https://github.com/kiyochann/soukoban" target="_blank" rel="noopener" class="work-btn work-btn-github">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                GitHub
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- ===== 6. スーパーマリオブラザーズ 1-1 再現 ===== -->
+        <article class="work-card" data-improvement="挙動再現に注力したため単一ステージのみの実装となっています。今後はタイルマップデータの外部JSON化による複数ステージ対応を行いたいです。"">
+          <div class="work-thumb" id="thumb-mario">
+            <video src="https://purkinako-spec.github.io/ShareRepository/%E4%BD%9C%E5%93%81%E5%AE%9F%E6%BC%94%E5%8B%95%E7%94%BB%EF%BC%88%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC%E3%83%9E%E3%83%AA%E3%82%AA%E3%83%96%E3%83%A9%E3%82%B6%E3%83%BC%E3%82%BA1-1%E5%86%8D%E7%8F%BE%EF%BC%89.mp4" poster="images/mario.png" autoplay muted loop playsinline preload="metadata"></video>
+            <div class="work-thumb-overlay">
+              <span class="badge-genre">2D Action</span>
+            </div>
+            <button type="button" class="thumb-play-overlay play-video-btn" data-video="https://purkinako-spec.github.io/ShareRepository/%E4%BD%9C%E5%93%81%E5%AE%9F%E6%BC%94%E5%8B%95%E7%94%BB%EF%BC%88%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC%E3%83%9E%E3%83%AA%E3%82%AA%E3%83%96%E3%83%A9%E3%82%B6%E3%83%BC%E3%82%BA1-1%E5%86%8D%E7%8F%BE%EF%BC%89.mp4" data-target="thumb-mario" aria-label="動画を再生">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+          </div>
+          <div class="work-body">
+            <h3 class="work-title">スーパーマリオブラザーズ 1-1 再現</h3>
+            <div class="work-meta-row">
+              <span class="work-meta-item">制作期間: 1カ月</span>
+              <span class="work-meta-item">担当: 個人開発</span>
+            </div>
+            <p class="work-desc">
+              JavaScriptとHTML5 Canvas APIを用いて初代スーパーマリオブラザーズの1-1ステージを忠実に再現したブラウザゲーム。
+            </p>
+            <div class="work-points">
+              <div class="work-points-title">工夫・アピール点</div>
+              60FPSの独自物理演算（可変ジャンプ・慣性・加速度）や16x16タイル判定、ポール滑りから城への自動歩行まで忠実なゴール演出を徹底再現。
+            </div>
+            <div class="work-tags">
+              <span class="tag">JavaScript</span>
+              <span class="tag">HTML5 Canvas</span>
+              <span class="tag">物理演算</span>
+              <span class="tag">ゲームメカニクス</span>
+            </div>
+            <div class="work-links">
+              <button type="button" class="work-btn work-btn-detail">詳細を見る →</button>
+              <a href="https://purkinako-spec.github.io/ShareRepository/%E4%BD%9C%E5%93%81%E5%AE%9F%E6%BC%94%E5%8B%95%E7%94%BB%EF%BC%88%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC%E3%83%9E%E3%83%AA%E3%82%AA%E3%83%96%E3%83%A9%E3%82%B6%E3%83%BC%E3%82%BA1-1%E5%86%8D%E7%8F%BE%EF%BC%89.mp4" target="_blank" rel="noopener" class="work-btn work-btn-video">
+                Video
+              </a>
+              <a href="https://kiyochann.github.io/downloads/marioReproduction.zip" target="_blank" rel="noopener" class="work-btn work-btn-build">
+                Build (.zip)
+              </a>
+              <a href="https://github.com/kiyochann/marioReproduction" target="_blank" rel="noopener" class="work-btn work-btn-github">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                GitHub
+              </a>
+            </div>
+          </div>
+        </article>
+
+      </div><!-- /.works-grid -->
+    </div>
+  </section>
+
+  <!-- ========== ENGINEERING APPROACH (Before / After 設計比較) ========== -->
+  <section class="section" id="architecture">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">02 // ARCHITECTURE_DIFF</div>
+        <h2 class="section-title">設計改善アプローチ <span class="section-title-accent">Before / After</span></h2>
+        <p class="section-desc">制作過程で直面した実装課題に対し、拡張性・保守性を高めるために行った設計改善の実例です。</p>
+      </div>
+
+      <div class="diff-tabs" role="tablist">
+        <button type="button" class="diff-tab active" data-diff="dialogue" role="tab" aria-selected="true">CASE_01 // 対象: DialogueSystem</button>
+        <button type="button" class="diff-tab" data-diff="blocker" role="tab" aria-selected="false">CASE_02 // 対象: Monochrome</button>
+      </div>
+
+      <div class="diff-panel active" id="diff-dialogue">
+        <div class="diff-context-box">
+          <div class="diff-project-header">
+            <span class="badge-featured">対象プロジェクト: DialogueSystem</span>
+            <span class="badge-genre">自主制作 / Unity UPMパッケージ</span>
+          </div>
+          <dl class="diff-context-list">
+            <div>
+              <dt>目的</dt>
+              <dd>チーム制作（ホラーゲーム「帰り路」）で会話とイベント実装が密結合になった反省から、どのゲームでも再利用でき、プランナー等の非エンジニアでも直感的に会話演出を組める汎用会話基盤を構築すること。</dd>
+            </div>
+            <div>
+              <dt>採用理由（なぜこの仕様にしたか）</dt>
+              <dd>進行制御（<code>DialogueCore</code>）と拡張演出（<code>DialoguePlugins</code>）を分離することで、プロジェクトごとに必要な機能だけを着脱でき、Git URL から UPM 経由で即座に他プロジェクトへ移植できるため。</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="diff-grid">
+          <div class="diff-card diff-card--before">
+            <div class="diff-label">案A（見送り）// 個別スクリプト直書き方式</div>
+            <h4>シーン・NPCごとの個別実装</h4>
+            <ul>
+              <li>会話テキスト・分岐・イベント発火を各NPCスクリプト内に直接記述</li>
+              <li>初期実装は速いが、NPCや演出パターンが増えるたびに既存コードの修正コストが増大</li>
+              <li>非エンジニアがプログラムを触らずに会話演出や分岐を調整できない</li>
+            </ul>
+          </div>
+          <div class="diff-card diff-card--after">
+            <div class="diff-label">案B（採用）// Core + Plugin 分離 &amp; ノードUI</div>
+            <h4>モジュール式ノードベース設計</h4>
+            <ul>
+              <li>コア進行（<code>DialogueCore</code>）と演出群（立ち絵・音声・分岐・演出コマンド等）を疎結合に分離</li>
+              <li>ノードエディタUIにより、コードを書かずに会話分岐やインライン演出を構築可能</li>
+              <li>外部差し替え用 <code>IDialogueTextResolver</code> による非破壊ローカライズと UPM パッケージ化を実現</li>
+            </ul>
+          </div>
+        </div>
+
+      <!-- ===== アーキテクチャ図解 (1枚の図で設計思想を語る) ===== -->
+      <div class="arch-diagram-box">
+        <div class="arch-diagram-header">
+          <span class="arch-diagram-title">ARCHITECTURE DIAGRAM // DialogueSystem (Core &amp; Plugin Separation)</span>
+          <span class="arch-diagram-sub">疎結合・拡張性を意識したモジュール構成</span>
+        </div>
+        <svg viewBox="0 0 820 220" class="arch-svg" role="img" aria-label="DialogueSystem アーキテクチャ図">
+          <!-- Core Box -->
+          <rect x="20" y="55" width="210" height="110" rx="3" class="svg-box-accent" />
+          <text x="125" y="92" text-anchor="middle" class="svg-title">DialogueCore</text>
+          <text x="125" y="114" text-anchor="middle" class="svg-sub">ノード進行・状態管理</text>
+          <text x="125" y="134" text-anchor="middle" class="svg-sub">IDialogueTextResolver</text>
+
+          <!-- Arrows -->
+          <line x1="230" y1="110" x2="295" y2="110" class="svg-line" />
+          <line x1="295" y1="45" x2="295" y2="175" class="svg-line" />
+          <line x1="295" y1="45" x2="340" y2="45" class="svg-line" />
+          <line x1="295" y1="110" x2="340" y2="110" class="svg-line" />
+          <line x1="295" y1="175" x2="340" y2="175" class="svg-line" />
+
+          <!-- Plugin Boxes -->
+          <rect x="340" y="20" width="200" height="50" rx="3" class="svg-box" />
+          <text x="440" y="43" text-anchor="middle" class="svg-title-sm">Portraits / Audio</text>
+          <text x="440" y="59" text-anchor="middle" class="svg-sub">立ち絵・表情・SE/ボイス制御</text>
+
+          <rect x="340" y="85" width="200" height="50" rx="3" class="svg-box" />
+          <text x="440" y="108" text-anchor="middle" class="svg-title-sm">Branching / Commands</text>
+          <text x="440" y="124" text-anchor="middle" class="svg-sub">選択肢分岐・インライン演出解析</text>
+
+          <rect x="340" y="150" width="200" height="50" rx="3" class="svg-box" />
+          <text x="440" y="173" text-anchor="middle" class="svg-title-sm">Localization / Fonts</text>
+          <text x="440" y="189" text-anchor="middle" class="svg-sub">多言語辞書・動的フォント切替</text>
+
+          <!-- Output Arrow -->
+          <line x1="540" y1="110" x2="595" y2="110" class="svg-line" />
+
+          <!-- Output Box -->
+          <rect x="595" y="55" width="205" height="110" rx="3" class="svg-box-dark" />
+          <text x="697" y="92" text-anchor="middle" class="svg-title-light">Game Project</text>
+          <text x="697" y="114" text-anchor="middle" class="svg-sub-light">UPM経由で即導入</text>
+          <text x="697" y="134" text-anchor="middle" class="svg-sub-light">非エンジニアもノード編集可能</text>
+        </svg>
+      </div>
+      </div>
+
+      <div class="diff-panel" id="diff-blocker">
+        <div class="diff-context-box">
+          <div class="diff-project-header">
+            <span class="badge-featured">対象プロジェクト: Monochrome</span>
+            <span class="badge-genre">学外チーム制作 / アドベンチャーゲーム基盤</span>
+          </div>
+          <dl class="diff-context-list">
+            <div>
+              <dt>目的</dt>
+              <dd>会話中・釣りミニゲーム中・エリア遷移中にフィールド側の入力・時間・カメラ・音声を安全に停止して自然に復帰させること、および PC / Gamepad / Touch のマルチデバイス操作へ対応すること。</dd>
+            </div>
+            <div>
+              <dt>採用理由（なぜこの仕様にしたか）</dt>
+              <dd><code>Time.timeScale = 0</code> による環境アニメーションの硬直を防ぎつつ、会話・遷移・メニュー・ミニゲームが重なっても操作ロックの解除漏れや競合を起こさず、入力デバイスに応じたプロンプト表示も統一できるため。</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="diff-grid">
+          <div class="diff-card diff-card--before">
+            <div class="diff-label">案A（見送り）// TimeScale停止 &amp; boolフラグ乱立</div>
+            <h4>全体時間停止と個別フラグによる制御</h4>
+            <ul>
+              <li><code>Time.timeScale = 0</code> で停止すると、背景の環境アニメーションや UI 演出まで止まり復帰も硬直化</li>
+              <li><code>isTalking</code> / <code>isMenuOpen</code> 等の bool を各スクリプトに個別配置すると、多重ロック時に解除漏れや競合が発生</li>
+              <li>旧来のハードコード入力では PC / Gamepad / Touch 間の操作・UI表記切替が困難</li>
+            </ul>
+          </div>
+          <div class="diff-card diff-card--after">
+            <div class="diff-label">案B（採用）// コンポーネント待機 &amp; ActionBlocker</div>
+            <h4>ビットフラグ一元管理 &amp; Additive非同期遷移</h4>
+            <ul>
+              <li><code>Time.timeScale</code> に頼らずコンポーネント単位で待機化し、ミニゲームはフィールドを休止して Additive ロード</li>
+              <li>ビットフラグ方式の <code>ActionBlocker</code>（Dialogue / Transition / Menu / Minigame 等）で多重ロックを一元管理</li>
+              <li>New Input System + <code>InputDeviceManager</code> により接続デバイスを自動判別し操作ガイドを動的切替</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== ABOUT / 自己紹介・自己PR (名前を大きく強調) ========== -->
+  <section class="section section-dark" id="about">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">About <span class="section-title-accent">/ 自己紹介</span></h2>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-card">
+          <!-- 名前をここで大きくアピール -->
+          <div class="about-profile-header">
+            <h3 class="about-name">
+              前田 清斗 <span class="about-name-en">Maeda Kiyoto</span>
+            </h3>
+            <p class="about-title-tag">ゲームプログラマ志望（クライアント / ツール開発）</p>
+          </div>
+
+          <table class="profile-meta-table">
+            <tbody>
+              <tr>
+                <td>所属・卒業見込</td>
+                <td>専門学校 国際理工カレッジ ゲームクリエイター科 プログラマーコース（2028年卒見込）</td>
+              </tr>
+              <tr>
+                <td>志望職種</td>
+                <td>ゲームプログラマ（クライアント / ツール開発）</td>
+              </tr>
+              <tr>
+                <td>GitHub</td>
+                <td>
+                  <a href="https://github.com/kiyochann" target="_blank" style="color:var(--accent2);text-decoration:underline;">@kiyochann</a> /
+                  <a href="https://github.com/purkinako-spec" target="_blank" style="color:var(--accent2);text-decoration:underline;">@purkinako-spec</a>
+                </td>
+              </tr>
+              <tr>
+                <td>連絡先</td>
+                <td><a href="mailto:kiyoto.school@gmail.com" style="color:var(--accent2);text-decoration:underline;">kiyoto.school@gmail.com</a></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="about-text">
+            <h3>ご挨拶</h3>
+            <p>
+              Unityを中心にゲームプログラミングを学んでいます。単にゲームを動かすだけでなく、他の開発メンバーや自分が開発しやすい「エディタ拡張」「ツール設計」「クラス構造」への配慮を大切にしています。
+            </p>
+            <p>
+              高校時代の部活動（ロボット相撲）でのモノづくり経験をきっかけに、プログラミングによるシミュレーションやシステム構築の楽しさを知りました。チーム制作・個人制作問わず、常に新しい技術に挑戦し続けています。
+            </p>
+
+            <button type="button" class="btn btn-primary open-pr-modal-btn" style="margin-top:1rem;">
+              自己PRの全文を読む
+            </button>
+          </div>
+        </div>
+
+        <div class="about-card">
+          <div class="about-text">
+            <h3>技術スタック</h3>
+          </div>
+          <div class="skills-concrete-list">
+            <div class="skill-concrete-item">
+              <div class="skill-concrete-name">Unity / C#</div>
+              <p class="skill-concrete-desc">エディタ拡張（ノードベースUI）、UPMパッケージ化、New Input System によるマルチデバイス対応、会話・描画・採点システムの設計実装が可能。</p>
+            </div>
+            <div class="skill-concrete-item">
+              <div class="skill-concrete-name">C++ (Siv3D)</div>
+              <p class="skill-concrete-desc">継承・ポリモーフィズムを用いたオブジェクト指向設計、2.5Dシューティングゲームの個人開発、Siv3Dゲームジャムへの参加経験。</p>
+            </div>
+            <div class="skill-concrete-item">
+              <div class="skill-concrete-name">JavaScript (HTML5 Canvas / WWS.js)</div>
+              <p class="skill-concrete-desc">ゲームジャムでの全プログラム担当（7ステージ・ボスAI実装）、60FPSの物理演算・タイル判定によるアクション挙動再現。</p>
+            </div>
+            <div class="skill-concrete-item">
+              <div class="skill-concrete-name">C / Arduino / チーム開発 (Git)</div>
+              <p class="skill-concrete-desc">高校ロボット相撲部でのラジコン・自律制御プログラム制作（全日本大会出場）。学内外のプランナー・デザイナーとの仕様整理および Git 連携。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CONTACT ========== -->
+  <section class="section" id="contact">
+    <div class="container">
+      <div class="contact-box">
+        <h2 class="section-title" style="justify-content:center;">Contact <span class="section-title-accent">/ 連絡先</span></h2>
+        <p class="section-desc" style="margin-bottom:1.5rem;">
+          作品や採用に関するお問い合わせ・ご連絡はお気軽にどうぞ。
+        </p>
+        <div class="contact-links">
+          <a href="mailto:kiyoto.school@gmail.com" class="contact-btn">
+            kiyoto.school@gmail.com
+          </a>
+          <a href="https://github.com/kiyochann" target="_blank" rel="noopener" class="contact-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+            GitHub (@kiyochann)
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="container">
+      <p>© 2026 前田清斗. All rights reserved.</p>
+    </div>
+  </footer>
+
+
+  <!-- ========== 自己PR モーダル ========== -->
+  <div class="modal-overlay" id="pr-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pr-modal-title">
+    <div class="modal-content">
+      <button type="button" class="modal-close" id="pr-modal-close" aria-label="閉じる">&times;</button>
+      <div class="modal-header">
+        <div class="modal-badge-row">
+          <span class="badge-genre">自己PR・強み・就職活動の軸</span>
+        </div>
+        <h2 class="modal-title" id="pr-modal-title">前田 清斗 / 自己PR</h2>
+      </div>
+
+      <div class="pr-block">
+        <h3>自己PR — 開発チームの意図を汲み取り、ゲームという形に落とし込む力</h3>
+        <p>私は、開発チームのアイデアや意図を汲み取り、プログラマーとしてゲームという形に落とし込むことが得意です。学内外でのチーム開発を通して、まだ具体化されていないアイデアや曖昧な状態の企画から必要な情報を引き出し、チームメンバーと確認を重ねながらゲーム制作を進めてきました。</p>
+        <p>プランナーには目指す体験や面白さの核を確認し、デザイナーには画面上での見せ方を直接確認して微調整を行うことで、関わる全員の意図を理解した上で適切なデータ構造や処理を設計・実装しています。</p>
+        <p>また、会話からイベントを発生させる課題に対しては、会話自体を独立したシステムとして設計し、その中でイベント発生フラグを立てる構造を構築しました。この学びを活かし、現在は汎用的なUnity向けダイアログシステムの開発にも取り組んでいます。</p>
+      </div>
+
+      <div class="pr-block">
+        <h3>3つの強み</h3>
+        <p><strong>1. 相手の意図をくみ取り、周囲と連携する力</strong><br>
+        自分の考えだけで進めず、メンバーが何を実現したいのかを理解し、不明点や不足情報を確認しながら認識を合わせて開発を進めます。</p>
+        <p><strong>2. 変更を見据えて、実装方法を考える力</strong><br>
+        チーム制作でNPCの実装方法を見直し、共通部分をまとめた構造へ再設計したことで、NPCや会話・演出の追加に強い基盤を実現しました。</p>
+        <p><strong>3. 使用環境や操縦者に合わせて、プログラムを調整する力</strong><br>
+        高校のロボット相撲部では部員全員のロボットのプログラムを担当し、車体ごとのモーター設定やコントローラー入力方式・デッドゾーン、特殊アーム専用システムまで細かく調整しました。</p>
+      </div>
+
+      <div class="pr-block">
+        <h3>就職活動の軸・将来のビジョン</h3>
+        <p>プログラマーとしてゲーム制作に関わり、そのゲームを通してユーザーの心を動かすことが就職活動の軸です。遊んだユーザーに楽しさや面白さを感じてもらうことにやりがいを感じています。</p>
+        <p>入社初期はクライアントエンジニアとして操作感や演出、安定したゲームロジックの実装に取り組み、将来的にはエディタ拡張やシミュレータ制作の経験を活かして、チーム全体の制作を加速させる内製ツールや基盤設計を主導したいと考えています。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 作品詳細 モーダル ========== -->
+  <div class="modal-overlay" id="work-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="work-modal-title">
+    <div class="modal-content">
+      <button type="button" class="modal-close" id="work-modal-close" aria-label="閉じる">&times;</button>
+      <div class="modal-header">
+        <div class="modal-badge-row" id="work-modal-badges"></div>
+        <h2 class="modal-title" id="work-modal-title"></h2>
+      </div>
+
+      <div class="modal-media" id="work-modal-media"></div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">1. 作品概要</div>
+        <p class="modal-desc" id="work-modal-desc"></p>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">2. 開発環境・担当箇所</div>
+        <table class="modal-spec-table">
+          <tbody id="work-modal-spec-body"></tbody>
+        </table>
+        <div class="modal-tags" id="work-modal-tags"></div>
+      </div>
+
+      <div class="modal-section" id="work-modal-points-box">
+        <div class="modal-section-title" id="work-modal-points-title">3. 技術的なこだわり・実装のポイント</div>
+        <div class="modal-points" id="work-modal-points-body"></div>
+      </div>
+
+      <div class="modal-section" id="work-modal-improvement-box">
+        <div class="modal-section-title">4. 反省点・今後の改善案</div>
+        <p class="modal-desc" id="work-modal-improvement-body"></p>
+      </div>
+
+      <div class="modal-links" id="work-modal-links"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
