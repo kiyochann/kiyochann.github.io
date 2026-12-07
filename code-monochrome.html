@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>03 Monochrome 実装・設計解説 | 前田清斗</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/code-page.css" />
+  </head>
+  <body>
+    <script>
+      if (window.self !== window.top) document.body.classList.add('in-drawer');
+    </script>
+
+    <main class="page-wrap">
+      <article class="hero-card">
+        <div class="hero-bar">
+          <div class="hero-bar-left">
+            <span class="accent-dash" aria-hidden="true"></span>
+            <span class="hero-index">03</span>
+            <span>·</span>
+            <span>Adventure / Team</span>
+          </div>
+          <a
+            href="https://github.com/purkinako-spec/Monochrome"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hero-repo"
+          >
+            github.com/purkinako-spec/Monochrome ↗
+          </a>
+        </div>
+        <div class="hero-body">
+          <h1 class="work-title">Monochrome</h1>
+          <p class="work-summary">
+            学外のデザイナー・プランナーと協力して制作中のアドベンチャーゲームの実装基盤プロジェクト。
+            会話・エリア遷移・釣りミニゲーム連動や、PC / Gamepad / Touch のマルチデバイス入力基盤を構築しています。
+          </p>
+          <p class="tag-row">
+            Unity 6000.3.20f1 · C# · New Input System · Additive シーン遷移 · Addressables · チーム開発
+          </p>
+        </div>
+      </article>
+
+      <section class="section-block">
+        <p class="section-eyebrow">01. Architecture &amp; Intent</p>
+        <h2 class="section-heading">設計の意図と基盤構造</h2>
+        <div class="washi-box akane-top">
+          <p class="box-label">安全に止めて、自然に戻す（Time.timeScale 非依存設計）</p>
+          <p>
+            <code>Time.timeScale = 0</code> に頼らずにフィールド側だけを安全に休止・復帰させること、
+            そして会話・遷移・メニュー・ミニゲームが重なっても操作ロックの解除漏れを起こさない堅牢な基盤を目指しました。
+          </p>
+          <ul>
+            <li><strong>ビットフラグ操作ロック</strong>：<code>ActionBlocker</code> により複数要因のロックを独立管理し、boolフラグ乱立による競合を防止。</li>
+            <li><strong>Additive ミニゲーム連携</strong>：<code>FieldPauseController</code> でカメラ・音声・入力のみを休止し、ミニゲーム側の時間や物理演算を止めずに加算ロード。</li>
+            <li><strong>マルチデバイス対応</strong>：<code>InputDeviceManager</code> が操作デバイスをリアルタイム判別し、UIプロンプトとフォーカス制御を自動切替。</li>
+          </ul>
+        </div>
+
+        <table class="spec-table">
+          <tbody>
+            <tr>
+              <th><code>ActionBlocker</code><br><code>ActionBlockState</code></th>
+              <td><code>Dialogue / Transition / Menu / Minigame / Cutscene</code> をビットフラグで管理し、<code>CanMove</code> / <code>CanInteract</code> を一元判定。</td>
+            </tr>
+            <tr>
+              <th><code>FieldPauseController</code></th>
+              <td><code>Time.timeScale</code> を変更せず、プレイヤー入力・メインカメラ・再生中 <code>AudioSource</code> のみを安全に一時停止・復元。</td>
+            </tr>
+            <tr>
+              <th><code>MinigameConnector</code></th>
+              <td>フェードアウト → フィールド休止 → Additiveロード → アンロード検知 → フラグ反映＆フィールド復帰を一貫実行。</td>
+            </tr>
+            <tr>
+              <th><code>InputDeviceManager</code><br><code>UINavigationHelper</code></th>
+              <td><code>InputSystem.onActionChange</code> でデバイス切替を検出し、タッチ時はフォーカス枠消去・ゲームパッド時は自動フォーカス復元を実行。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section-block">
+        <p class="section-eyebrow">02. Code Walkthrough</p>
+        <h2 class="section-heading">主要実装コード解説</h2>
+
+        <div class="snippet-card">
+          <div class="snippet-header">
+            <h3 class="snippet-title">1. 多重操作ロックを安全に扱うビットフラグ制御</h3>
+            <p class="snippet-path">Assets/Scripts/Core/Input/ActionBlocker.cs (L50-L82)</p>
+          </div>
+          <div class="why-box">
+            <span class="why-label">設計意図</span>
+            「会話中にエリア遷移やメニューが開く」といった複合状態でも、各システムが自身のフラグだけを <code>AddBlocker</code> / <code>RemoveBlocker</code> するため、
+            片方の解除で誤ってプレイヤー操作が解放される事故を防げます。
+          </div>
+          <pre><code>public bool CanMove =&gt; !HasBlocker(
+    ActionBlocker.Dialogue |
+    ActionBlocker.Transition |
+    ActionBlocker.Menu |
+    ActionBlocker.Minigame |
+    ActionBlocker.Cutscene |
+    ActionBlocker.System);
+
+public bool CanInteract =&gt; !HasBlocker(
+    ActionBlocker.Dialogue |
+    ActionBlocker.Transition |
+    ActionBlocker.Menu |
+    ActionBlocker.Minigame |
+    ActionBlocker.Cutscene |
+    ActionBlocker.System);
+
+public void AddBlocker(ActionBlocker blocker)
+{
+    if (blocker == ActionBlocker.None) return;
+
+    var prev = currentBlockers;
+    currentBlockers |= blocker;
+    if (prev != currentBlockers)
+    {
+        OnBlockStateChanged?.Invoke(currentBlockers);
+    }
+}</code></pre>
+        </div>
+
+        <div class="snippet-card">
+          <div class="snippet-header">
+            <h3 class="snippet-title">2. Time.timeScale を止めずにフィールド側だけを完全休止させる制御</h3>
+            <p class="snippet-path">Assets/Scripts/Core/Minigame/FieldPauseController.cs (L25-L62)</p>
+          </div>
+          <div class="why-box">
+            <span class="why-label">設計意図</span>
+            Additive ロードするミニゲーム側の <code>Time.deltaTime</code> や <code>Rigidbody2D</code> を止めないよう、
+            <code>Time.timeScale</code> は触らずに「入力・カメラ・再生中AudioSource」だけをピンポイントで休止・退避しています。
+          </div>
+          <pre><code>public static void PauseField()
+{
+    if (isPaused) return;
+    isPaused = true;
+
+    if (PlayerController2D.LocalPlayer != null)
+    {
+        PlayerController2D.LocalPlayer.BlockState.AddBlocker(ActionBlocker.Minigame);
+        PlayerController2D.LocalPlayer.Motor.StopImmediately();
+    }
+
+    disabledCamera = Camera.main;
+    if (disabledCamera != null)
+    {
+        disabledCamera.enabled = false;
+        disabledAudioListener = disabledCamera.GetComponent&lt;AudioListener&gt;();
+        if (disabledAudioListener != null) disabledAudioListener.enabled = false;
+    }
+
+    pausedAudioSources.Clear();
+    var allAudio = UnityEngine.Object.FindObjectsByType&lt;AudioSource&gt;(FindObjectsSortMode.None);
+    foreach (var audio in allAudio)
+    {
+        if (audio != null &amp;&amp; audio.isPlaying)
+        {
+            audio.Pause();
+            pausedAudioSources.Add(audio);
+        }
+    }
+}</code></pre>
+        </div>
+
+        <div class="snippet-card">
+          <div class="snippet-header">
+            <h3 class="snippet-title">3. フェード・休止・Additiveシーンロード・終了監視の一元化</h3>
+            <p class="snippet-path">Assets/Scripts/Core/Minigame/MinigameConnector.cs (L83-L125)</p>
+          </div>
+          <div class="why-box">
+            <span class="why-label">設計意図</span>
+            <code>SceneManager.sceneUnloaded</code> を購読することで、ミニゲーム側が自身のシーンをアンロードした瞬間に自動でフラグ反映・フィールド復帰・結果会話の再生へ繋ぐ疎結合な連携を実現しています。
+          </div>
+          <pre><code>public async void LaunchMinigame(MinigameLaunchRequest request)
+{
+    if (isMinigameRunning) return;
+    isMinigameRunning = true;
+    currentRequest = request;
+
+    if (request.useFade) await ScreenFader.Instance.FadeOutAsync(0.3f);
+
+    FieldPauseController.PauseField();
+    SceneManager.sceneUnloaded += HandleSceneUnloaded;
+
+    var op = SceneManager.LoadSceneAsync(request.minigameSceneName, LoadSceneMode.Additive);
+    while (!op.isDone) await Task.Yield();
+
+    if (request.useFade) await ScreenFader.Instance.FadeInAsync(0.3f);
+}
+
+private void HandleSceneUnloaded(Scene scene)
+{
+    if (currentRequest == null || scene.name != currentRequest.minigameSceneName) return;
+    SceneManager.sceneUnloaded -= HandleSceneUnloaded;
+    OnMinigameFinished();
+}</code></pre>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

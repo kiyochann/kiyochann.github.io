@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>01 DialogueSystem 実装・設計解説 | 前田清斗</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/code-page.css" />
+  </head>
+  <body>
+    <script>
+      if (window.self !== window.top) document.body.classList.add('in-drawer');
+    </script>
+
+    <main class="page-wrap">
+      <article class="hero-card">
+        <div class="hero-bar">
+          <div class="hero-bar-left">
+            <span class="accent-dash" aria-hidden="true"></span>
+            <span class="hero-index">01</span>
+            <span>·</span>
+            <span>System Design / Unity</span>
+          </div>
+          <a
+            href="https://github.com/kiyochann/DialogueSystem"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hero-repo"
+          >
+            github.com/kiyochann/DialogueSystem ↗
+          </a>
+        </div>
+        <div class="hero-body">
+          <h1 class="work-title">DialogueSystem</h1>
+          <p class="work-summary">
+            「企画やシナリオ担当者が迷わず使え、後から仕様が増えても壊れない」ことを目的に設計した、
+            UPM対応（<code>com.kiyochann.dialoguesystem</code>）のモジュール式ノードベース会話基盤。
+          </p>
+          <p class="tag-row">
+            Unity 6000.0+ · C# · GraphView エディタ拡張 · UPM パッケージ · Addressables · 非破壊ローカライズ
+          </p>
+        </div>
+      </article>
+
+      <section class="section-block">
+        <p class="section-eyebrow">01. Architecture &amp; Intent</p>
+        <h2 class="section-heading">設計の意図とモジュール分離</h2>
+        <div class="washi-box akane-top">
+          <p class="box-label">コア（DialogueCore）と拡張（DialoguePlugins）の論理分離</p>
+          <p>
+            チーム制作「帰り路」で会話とイベント実装が密結合になった反省から、進行制御の核と演出機能を
+            フォルダ階層・名前空間・インターフェース境界（<code>IDialogue*</code>）で明確に分離しています。
+          </p>
+          <ul>
+            <li><strong>DialogueCore</strong>：データ構造（<code>DialogueContainer</code> / <code>DialogueNode</code>）、進行状態管理（<code>DialogueManager</code>）、タグ解析（<code>DialogueTagParser</code>）、GraphViewエディタ拡張を担当。</li>
+            <li><strong>DialoguePlugins</strong>：立ち絵・分岐UI・18種の演出コマンド・非破壊ローカライズ・レイアウト切替を、コアを変更せず着脱可能なプラグインとして実装。</li>
+          </ul>
+        </div>
+
+        <table class="spec-table">
+          <tbody>
+            <tr>
+              <th><code>DialogueManager</code></th>
+              <td>会話状態（Idle / Playing / WaitingForChoice 等）の進行統括、Auto/Skip制御、外部入力ロック、Addressables非同期開始を担当。</td>
+            </tr>
+            <tr>
+              <th><code>DialogueTagParser</code></th>
+              <td>生テキストから独自コマンド <code>[cmd:key=val]</code> と TextMeshPro タグ <code>&lt;...&gt;</code> を分離し、サロゲートペア対応で発火文字位置を算出。</td>
+            </tr>
+            <tr>
+              <th><code>IDialogueTextResolver</code></th>
+              <td>本文・話者・選択肢・ボイスを翻訳テーブルから解決する拡張窓口。未登録時は原文をそのまま返す非破壊設計。</td>
+            </tr>
+            <tr>
+              <th><code>DialogueEditorWindow</code><br><code>DialogueNodeView</code></th>
+              <td>GraphViewベースのノードエディタ。<code>TypeCache</code> で分岐ハンドラーを自動列挙し、Playmode中の再生ノードハイライトや多言語Read-Onlyプレビューに対応。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section-block">
+        <p class="section-eyebrow">02. Code Walkthrough</p>
+        <h2 class="section-heading">主要実装コード解説</h2>
+
+        <div class="snippet-card">
+          <div class="snippet-header">
+            <h3 class="snippet-title">1. TMPタグ共存＆サロゲートペア対応のインラインコマンドパーサー</h3>
+            <p class="snippet-path">Assets/DialogueSystem/DialogueCore/Runtime/Logic/DialogueTagParser.cs (L20-L57)</p>
+          </div>
+          <div class="why-box">
+            <span class="why-label">設計意図</span>
+            <code>&lt;color&gt;</code> 等のTMPリッチテキストタグは表示文字列に残しつつ文字数カウントから除外し、
+            独自コマンドは除去して <code>StringInfo.LengthInTextElements</code> で絵文字（サロゲートペア）による発火位置ズレを防止しています。
+          </div>
+          <pre><code>public static void ParseText(string rawText, out string cleanText, out List&lt;DialogueCommand&gt; commands)
+{
+    commands = new List&lt;DialogueCommand&gt;();
+    cleanText = string.Empty;
+    if (string.IsNullOrEmpty(rawText)) return;
+
+    // [コマンド] または &lt;TMPタグ&gt; を両方検知
+    Regex combinedRegex = new Regex(@"\[([^\]\s:&lt;]+)(?::([^\]&lt;]+))?\]|&lt;[^&gt;]+&gt;");
+
+    int lastIndex = 0;
+    int visibleCharCount = 0;
+    System.Text.StringBuilder sb = new System.Text.StringBuilder();
+
+    foreach (Match match in combinedRegex.Matches(rawText))
+    {
+        string textBefore = rawText.Substring(lastIndex, match.Index - lastIndex);
+        sb.Append(textBefore);
+
+        // 絵文字(サロゲートペア)のズレを防ぐため StringInfo を使用
+        visibleCharCount += new System.Globalization.StringInfo(textBefore).LengthInTextElements;
+
+        if (match.Value.StartsWith("&lt;"))
+        {
+            // TMPタグは表示用テキストに残す（カウントは増やさない）
+            sb.Append(match.Value);
+        }
+        else
+        {
+            // 独自コマンドの場合はリストに追加し、テキストからは消去
+            string cmdName = match.Groups[1].Value;
+            string paramStr = match.Groups[2].Value;
+            commands.Add(new DialogueCommand(cmdName, ParseArguments(paramStr), visibleCharCount));
+        }
+        lastIndex = match.Index + match.Length;
+    }
+    sb.Append(rawText.Substring(lastIndex));
+    cleanText = sb.ToString();
+}</code></pre>
+        </div>
+
+        <div class="snippet-card">
+          <div class="snippet-header">
+            <h3 class="snippet-title">2. 文字送りインデックスに同期したコマンド発火と非同期演出の完了待機</h3>
+            <p class="snippet-path">Assets/DialogueSystem/DialogueCore/Runtime/UI/DialogueViewWindow.cs (L219-L254)</p>
+          </div>
+          <div class="why-box">
+            <span class="why-label">設計意図</span>
+            <code>maxVisibleCharacters</code> を進めながら <code>CharacterIndex</code> 一致時にディスパッチャへ委譲。
+            <code>[wait:time=1.0]</code> のような待機演出は完了コールバックまで <code>WaitUntil</code> で文字送りを一時停止し、即時完了コマンドは同フレームで素通りします。
+          </div>
+          <pre><code>int totalVisibleChars = bodyText.textInfo.characterCount;
+int currentVisibleIndex = startIndex;
+
+while (currentVisibleIndex &lt; totalVisibleChars)
+{
+    if (currentCommands != null)
+    {
+        foreach (var cmd in currentCommands)
+        {
+            if (cmd != null &amp;&amp; !cmd.IsExecuted &amp;&amp; cmd.CharacterIndex == currentVisibleIndex)
+            {
+                if (DialogueEventDispatcher.Instance != null)
+                {
+                    bool isDone = false;
+                    DialogueEventDispatcher.Instance.ExecuteCommand(cmd, () =&gt; isDone = true);
+                    if (!isDone)
+                    {
+                        yield return new WaitUntil(() =&gt; isDone);
+                    }
+                }
+            }
+        }
+    }
+
+    currentVisibleIndex++;
+    bodyText.maxVisibleCharacters = currentVisibleIndex;
+    typewriterAudio?.OnCharacterTyped();
+    yield return new WaitForSeconds(typingSpeed);
+}</code></pre>
+        </div>
+
+        <div class="snippet-card">
+          <div class="snippet-header">
+            <h3 class="snippet-title">3. 言語切替時の Addressables 共有キャッシュ維持＆選択的アンロード</h3>
+            <p class="snippet-path">Assets/DialogueSystem/DialoguePlugins/Localization/Runtime/AddressablesLanguageLoader.cs (L117-L144)</p>
+          </div>
+          <div class="why-box">
+            <span class="why-label">設計意図</span>
+            言語切り替え時、次の言語でも同じアドレスのフォントDBを使い回す場合は <code>Addressables.Release</code> 対象から除外し、
+            不要になったハンドルのみを選択的に解放することで再ロードの無駄とUIのチラつきを防いでいます。
+          </div>
+          <pre><code>private void CleanupUnusedAssets(string newTextAddress, string newFontAddress)
+{
+    var addressesToRemove = new List&lt;string&gt;();
+
+    foreach (var kvp in loadedHandles)
+    {
+        string addr = kvp.Key;
+        bool isStillUsed = (!string.IsNullOrEmpty(newTextAddress) &amp;&amp; addr.Equals(newTextAddress, StringComparison.OrdinalIgnoreCase)) ||
+                           (!string.IsNullOrEmpty(newFontAddress) &amp;&amp; addr.Equals(newFontAddress, StringComparison.OrdinalIgnoreCase));
+
+        if (!isStillUsed)
+        {
+            if (kvp.Value.IsValid())
+            {
+                Addressables.Release(kvp.Value);
+            }
+            addressesToRemove.Add(addr);
+        }
+    }
+
+    foreach (var addr in addressesToRemove)
+    {
+        loadedHandles.Remove(addr);
+    }
+}</code></pre>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,371 @@
+/* ============================================================
+   Code Architecture & Details Page Stylesheet
+   Matches main portfolio editorial aesthetic (#ECE0A9 / #FFFEEE / #67323B / #C8625C)
+   ============================================================ */
+
+:root {
+  --bg-cream: #ECE0A9;
+  --bg-sand: #E9DEBB;
+  --bg-washi: #FFFEEE;
+  --ink-enji: #67323B;
+  --ink-brown: #745350;
+  --accent-akane: #C8625C;
+  --accent-kinako: #F2CE79;
+  --code-bg: #23191B;
+  --code-text: #F7EFE3;
+  --font-display: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-cream);
+  color: var(--ink-enji);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.85;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Inline code */
+p code, li code, td code, th code, .why-box code {
+  font-size: 0.85em;
+  background: rgba(116, 83, 80, 0.12);
+  color: var(--ink-enji);
+  padding: 0.1rem 0.35rem;
+  border: 1px solid rgba(116, 83, 80, 0.2);
+}
+
+/* Layout */
+.page-wrap {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+/* Hero Card */
+.hero-card {
+  background: var(--bg-washi);
+  border: 2px solid rgba(116, 83, 80, 0.55);
+  box-shadow: 6px 6px 0 var(--ink-brown);
+  margin-bottom: 2.25rem;
+}
+
+.hero-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  background: var(--ink-brown);
+  color: var(--bg-washi);
+  padding: 0.7rem 1.25rem;
+  border-bottom: 1px solid rgba(103, 50, 59, 0.25);
+}
+
+.hero-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.accent-dash {
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  background: var(--accent-kinako);
+}
+
+.hero-index {
+  color: var(--accent-kinako);
+  font-weight: 600;
+}
+
+.hero-repo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent-kinako);
+  padding-bottom: 1px;
+  transition: color 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-repo::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background-color: var(--accent-kinako);
+  transform-origin: 0;
+  transform: scaleX(0);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-repo:hover {
+  color: var(--bg-washi);
+}
+
+.hero-repo:hover::after {
+  transform: scaleX(1);
+}
+
+.hero-body {
+  padding: 1.5rem 1.5rem 1.65rem;
+}
+
+.work-title {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-enji);
+  margin-bottom: 0.6rem;
+}
+
+.work-summary {
+  font-size: 0.92rem;
+  color: var(--ink-enji);
+  margin-bottom: 1rem;
+}
+
+.tag-row {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-brown);
+  border-top: 1px solid var(--bg-sand);
+  padding-top: 0.75rem;
+}
+
+/* Section Divider */
+.section-block {
+  border-top: 1px dashed rgba(200, 98, 92, 0.45);
+  padding-top: 1.75rem;
+  margin-top: 1.75rem;
+}
+
+.section-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-brown);
+  margin-bottom: 0.35rem;
+}
+
+.section-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  background: var(--accent-akane);
+}
+
+.section-heading {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--ink-enji);
+  margin-bottom: 1rem;
+}
+
+/* Washi Content Boxes */
+.washi-box {
+  background: var(--bg-washi);
+  border: 1px solid rgba(116, 83, 80, 0.35);
+  padding: 1.15rem 1.35rem;
+  margin-bottom: 1.25rem;
+}
+
+.washi-box.akane-top {
+  border-top: 3px solid var(--accent-akane);
+}
+
+.box-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-akane);
+  border-bottom: 1px solid var(--bg-sand);
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.75rem;
+}
+
+.washi-box ul {
+  padding-left: 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.washi-box li {
+  margin-bottom: 0.35rem;
+  font-size: 0.88rem;
+}
+
+/* Spec Table */
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-washi);
+  border: 1px solid rgba(116, 83, 80, 0.35);
+  margin-bottom: 1.25rem;
+  font-size: 0.86rem;
+}
+
+.spec-table th,
+.spec-table td {
+  border: 1px solid var(--bg-sand);
+  padding: 0.65rem 0.9rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.spec-table th {
+  width: 28%;
+  background: rgba(233, 222, 187, 0.55);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-enji);
+}
+
+/* Code Snippet Card */
+.snippet-card {
+  background: var(--bg-washi);
+  border: 1px solid rgba(116, 83, 80, 0.45);
+  border-top: 3px solid var(--accent-akane);
+  box-shadow: 4px 4px 0 var(--ink-brown);
+  margin-bottom: 1.5rem;
+  break-inside: avoid;
+}
+
+.snippet-header {
+  background: var(--bg-sand);
+  padding: 0.75rem 1.1rem;
+  border-bottom: 1px solid rgba(116, 83, 80, 0.25);
+}
+
+.snippet-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink-enji);
+}
+
+.snippet-path {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-brown);
+  margin-top: 0.15rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.why-box {
+  padding: 0.8rem 1.1rem;
+  font-size: 0.86rem;
+  color: var(--ink-enji);
+  background: var(--bg-washi);
+  border-bottom: 1px solid var(--bg-sand);
+}
+
+.why-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent-akane);
+  margin-right: 0.45rem;
+}
+
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* Embedded inside portfolio drawer */
+body.in-drawer .page-wrap {
+  padding: 1.25rem 1.1rem 2.5rem;
+}
+
+/* Print / PDF Optimization */
+@page {
+  size: A4;
+  margin: 12mm 13mm;
+}
+
+@media print {
+  body {
+    background: #FFFFFF;
+    color: #2B171A;
+    font-size: 9.8pt;
+    line-height: 1.5;
+  }
+
+  .page-wrap {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .hero-card,
+  .snippet-card {
+    box-shadow: none;
+  }
+
+  .hero-card,
+  .washi-box,
+  .spec-table,
+  .snippet-card {
+    break-inside: avoid;
+  }
+
+  .hero-bar,
+  .hero-card,
+  .washi-box,
+  .spec-table th,
+  .snippet-header,
+  pre {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 7.4pt;
+    line-height: 1.4;
+    padding: 0.7rem 0.85rem;
+  }
+}

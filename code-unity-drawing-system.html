@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>02 UnityDrawingSystem 実装・設計解説 | 前田清斗</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/code-page.css" />
+  </head>
+  <body>
+    <script>
+      if (window.self !== window.top) document.body.classList.add('in-drawer');
+    </script>
+
+    <main class="page-wrap">
+      <article class="hero-card">
+        <div class="hero-bar">
+          <div class="hero-bar-left">
+            <span class="accent-dash" aria-hidden="true"></span>
+            <span class="hero-index">02</span>
+            <span>·</span>
+            <span>Tool / Package</span>
+          </div>
+          <a
+            href="https://github.com/purkinako-spec/UnityDrawingSystem"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hero-repo"
+          >
+            github.com/purkinako-spec/UnityDrawingSystem ↗
+          </a>
+        </div>
+        <div class="hero-body">
+          <h1 class="work-title">UnityDrawingSystem</h1>
+          <p class="work-summary">
+            他のUnityプロジェクトにUPM経由（<code>com.custom.drawing-system</code>）で即座に導入できる汎用お絵描きシステムパッケージ。
+            ペンタブ筆圧検知、2D/3D両対応、レイヤー合成、Commandパターン Undo/Redo、PNG/JPG/SVG出力、類似度採点システムを備えています。
+          </p>
+          <p class="tag-row">
+            Unity 2021.3+ · C# / HLSL · GL.QUADS バッチ描画 · Commandパターン · SSIM / IoU 採点 · SVG ベクター出力
+          </p>
+        </div>
+      </article>
+
+      <section class="section-block">
+        <p class="section-eyebrow">01. Architecture &amp; Intent</p>
+        <h2 class="section-heading">設計の意図とパッケージ構成</h2>
+        <div class="washi-box akane-top">
+          <p class="box-label">Runtime / Editor 分離と実運用に耐える描画・採点基盤</p>
+          <p>
+            <code>DrawingSystem.Runtime</code> と <code>DrawingSystem.Editor</code> にアセンブリを分離し、
+            ビルド時に必須シェーダーがストリップされないよう <code>IPreprocessBuildWithReport</code> で自動登録する設計としています。
+          </p>
+          <ul>
+            <li><strong>入力・手振れ補正</strong>：<code>PenTabletInputProvider</code> が <code>Pen.current</code> の筆圧・傾きを取得し、ペン操作直後のWindows合成マウスクリックを抑制。</li>
+            <li><strong>描画・合成</strong>：<code>BrushEngine</code> が <code>GL.QUADS</code> で1パスバッチ描画し、<code>LayerCompositor</code> がカスタムシェーダーでマルチレイヤー合成。</li>
+            <li><strong>採点エンジン</strong>：<code>IScoringEngine</code> を共通IFとし、ピクセル一致率・SSIM・位置/スケール不変の正規化IoUを重み付き合成可能。</li>
+          </ul>
+        </div>
+
+        <table class="spec-table">
+          <tbody>
+            <tr>
+              <th><code>DrawingCanvas</code></th>
+              <td>2D UI (<code>ScreenSpaceUI</code>) と 3D メッシュ (<code>WorldSpaceObject</code>) 両対応の統括クラス。手振れ補正・スポイト・遅延合成を担当。</td>
+            </tr>
+            <tr>
+              <th><code>BrushEngine</code></th>
+              <td>ブラシサイズに応じた動的間隔補間と <code>GL.QUADS</code> による1パスバッチスタンプ描画を実行。</td>
+            </tr>
+            <tr>
+              <th><code>UndoRedoManager</code><br><code>ClearLayerCommand</code></th>
+              <td>Commandパターンによる履歴管理（上限50）。レイヤークリア時はTextureスナップショットとストローク履歴を両方退避・復元。</td>
+            </tr>
+            <tr>
+              <th><code>NormalizedShapeScorer</code></th>
+              <td>BFS連結成分ノイズ除去＋外接矩形256x256正規化により、位置や大きさがズレても正確に図形類似度を採点。</td>
+            </tr>
+            <tr>
+              <th><code>SVGExporter</code></th>
+              <td>Catmull-Romスプラインから3次ベジェ曲線へ変換し、筆圧変動に応じた <code>stroke-width</code> 分割でSVG出力。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section-block">
+        <p class="section-eyebrow">02. Code Walkthrough</p>
+        <h2 class="section-heading">主要実装コード解説</h2>
+
+        <div class="snippet-card">
+          <div class="snippet-header">
+            <h3 class="snippet-title">1. 動的間隔計算と GL.QUADS による1パスバッチ補間描画</h3>
+            <p class="snippet-path">Runtime/Brushes/BrushEngine.cs (L234-L274)</p>
+          </div>
+          <div class="why-box">
+            <span class="why-label">設計意図</span>
+            <code>RenderTexture.active</code> とシェーダーパスの切り替えをループ外で1回だけに抑え、
+            ブラシサイズに応じた動的スタンプ間隔と筆圧カーブ補間を行いつつ <code>GL.QUADS</code> で連続スタンプを一括描画しています。
+          </div>
+          <pre><code>brushMaterial.SetPass(isEraser ? 1 : 0);
+GL.Begin(GL.QUADS);
+
+for (int i = 1; i &lt;= numStamps; i++)
+{
+    float t = (float)i / numStamps;
+    Vector2 pos = Vector2.Lerp(fromUV, toUV, t);
+    float pressure = Mathf.Lerp(fromPressure, toPressure, t);
+    float stampSize = brush != null ? brush.GetSize(pressure, effectiveSize) : effectiveSize;
+    stampSize = Mathf.Max(1.0f, stampSize);
+
+    float opacity = brush != null ? brush.GetOpacity(pressure) : 1.0f;
+    GL.Color(new Color(color.r, color.g, color.b, opacity));
+
+    float halfU = (stampSize / target.width) * 0.5f;
+    float halfV = (stampSize / target.height) * 0.5f;
+
+    GL.TexCoord2(0f, 0f); GL.Vertex3(pos.x - halfU, pos.y - halfV, 0f);
+    GL.TexCoord2(1f, 0f); GL.Vertex3(pos.x + halfU, pos.y - halfV, 0f);
+    GL.TexCoord2(1f, 1f); GL.Vertex3(pos.x + halfU, pos.y + halfV, 0f);
+    GL.TexCoord2(0f, 1f); GL.Vertex3(pos.x - halfU, pos.y + halfV, 0f);
+
+    stampPositions?.Add(pos);
+}
+
+GL.End();</code></pre>
+        </div>
+
+        <div class="snippet-card">
+          <div class="snippet-header">
+            <h3 class="snippet-title">2. レイヤーブレンド＆Porter-Duff アルファ合成シェーダー</h3>
+            <p class="snippet-path">Runtime/Shaders/LayerComposite.shader (L95-L125)</p>
+          </div>
+          <div class="why-box">
+            <span class="why-label">設計意図</span>
+            ハードウェアブレンドを無効化（<code>Blend Off</code>）し、フラグメントシェーダー内で各種ブレンドモード計算と
+            Porter-Duff <code>"over"</code> 合成式を手動計算することで、複数レイヤーの透明度を正確に合成しています。
+          </div>
+          <pre><code>fixed4 frag(v2f i) : SV_Target
+{
+    fixed4 base  = tex2D(_BaseTex,  i.uv);
+    fixed4 blend = tex2D(_BlendTex, i.uv);
+    float blendAlpha = blend.a * _Opacity;
+
+    fixed3 blended;
+    if (_BlendMode == 1)        blended = blendMultiply(base.rgb, blend.rgb);
+    else if (_BlendMode == 2)   blended = blendScreen(base.rgb, blend.rgb);
+    else if (_BlendMode == 3)   blended = blendOverlay(base.rgb, blend.rgb);
+    else                        blended = blend.rgb;
+
+    fixed3 finalRGB = lerp(base.rgb, blended, blendAlpha);
+
+    // Porter-Duff "over": a_out = a_blend + a_base * (1 - a_blend)
+    float finalAlpha = blendAlpha + base.a * (1.0 - blendAlpha);
+
+    return fixed4(finalRGB, finalAlpha);
+}</code></pre>
+        </div>
+
+        <div class="snippet-card">
+          <div class="snippet-header">
+            <h3 class="snippet-title">3. 位置・スケール不変採点における難易度連動型 IoU / F1 スコア算出</h3>
+            <p class="snippet-path">Runtime/Scoring/NormalizedShapeScorer.cs (L97-L136)</p>
+          </div>
+          <div class="why-box">
+            <span class="why-label">設計意図</span>
+            連結成分ノイズ除去と256x256正規化の後、難易度（<code>0..1</code>）に応じて許容膨張半径・Precision/Recall の F1 調和平均・厳密 IoU を算出し、直感的な採点結果を実現しています。
+          </div>
+          <pre><code>int toleranceRadius = Mathf.RoundToInt(Mathf.Lerp(12f, 1f, difficulty));
+bool[] dilatedRef = Dilate(refNorm, normalizedResolution, normalizedResolution, toleranceRadius);
+bool[] dilatedDrawn = Dilate(drawnNorm, normalizedResolution, normalizedResolution, toleranceRadius);
+
+int totalNormPixels = normalizedResolution * normalizedResolution;
+int refStrokeCount = 0, drawnStrokeCount = 0;
+int exactIntersection = 0, exactUnion = 0;
+int drawnCoveredByRef = 0, refCoveredByDrawn = 0;
+
+for (int i = 0; i &lt; totalNormPixels; i++)
+{
+    bool r = refNorm[i], d = drawnNorm[i];
+    if (r) refStrokeCount++;
+    if (d) drawnStrokeCount++;
+    if (r &amp;&amp; d) exactIntersection++;
+    if (r || d) exactUnion++;
+    if (d &amp;&amp; dilatedRef[i]) drawnCoveredByRef++;
+    if (r &amp;&amp; dilatedDrawn[i]) refCoveredByDrawn++;
+}
+
+float precision = drawnStrokeCount &gt; 0 ? (float)drawnCoveredByRef / drawnStrokeCount : 0f;
+float recall = refStrokeCount &gt; 0 ? (float)refCoveredByDrawn / refStrokeCount : 0f;
+float exactIoU = exactUnion &gt; 0 ? (float)exactIntersection / exactUnion : 0f;
+float proximityScore = (precision + recall) &gt; 0.0001f
+    ? (2f * precision * recall) / (precision + recall) : 0f;</code></pre>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
