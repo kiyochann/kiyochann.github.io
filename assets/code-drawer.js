@@ -3,6 +3,12 @@
 //  Integrates code-walkthrough pages into the existing work detail drawer.
 // ============================================================
 (function () {
+  const monochromeCodePage = {
+    url: './code-monochrome.html',
+    index: '03',
+    label: 'Monochrome（仮称） · コード解説・細かな意図'
+  };
+
   const CODE_PAGES = {
     DialogueSystem: {
       url: './code-dialogue-system.html',
@@ -14,11 +20,8 @@
       index: '02',
       label: 'UnityDrawingSystem · コード解説・細かな意図'
     },
-    Monochrome: {
-      url: './code-monochrome.html',
-      index: '03',
-      label: 'Monochrome · コード解説・細かな意図'
-    }
+    Monochrome: monochromeCodePage,
+    'Monochrome（仮称）': monochromeCodePage
   };
 
   let codeDrawerOverlay = null;
@@ -32,6 +35,56 @@
   let activeWorkBackdrop = null;
   let activeWorkAside = null;
   let isCodeDrawerOpen = false;
+  let codeDrawerMode = 'standalone';
+
+  function acquireCodeScrollLock() {
+    if (window.__portfolioScrollLock && typeof window.__portfolioScrollLock.acquire === 'function') {
+      window.__portfolioScrollLock.acquire('code-drawer');
+      return;
+    }
+    const html = document.documentElement;
+    const state = window.__portfolioScrollLockState || (window.__portfolioScrollLockState = {
+      locks: new Set(),
+      lockedY: window.scrollY,
+      savedScrollBehavior: '',
+      lastTouchY: null,
+      cleanup: null
+    });
+    const wasEmpty = state.locks.size === 0;
+    state.locks.add('code-drawer');
+    if (wasEmpty && !state.cleanup) {
+      state.lockedY = window.scrollY;
+      state.savedScrollBehavior = html.style.scrollBehavior;
+      html.style.scrollBehavior = 'auto';
+      html.dataset.scrollLocked = '1';
+      const keepY = () => {
+        if (window.scrollY !== state.lockedY) window.scrollTo(0, state.lockedY);
+      };
+      const blockWheel = (e) => e.preventDefault();
+      window.addEventListener('scroll', keepY, { passive: true });
+      window.addEventListener('wheel', blockWheel, { passive: false, capture: true });
+      state.cleanup = () => {
+        window.removeEventListener('scroll', keepY);
+        window.removeEventListener('wheel', blockWheel, { capture: true });
+        delete html.dataset.scrollLocked;
+        html.style.scrollBehavior = state.savedScrollBehavior;
+        state.cleanup = null;
+      };
+    }
+  }
+
+  function releaseCodeScrollLock() {
+    if (window.__portfolioScrollLock && typeof window.__portfolioScrollLock.release === 'function') {
+      window.__portfolioScrollLock.release('code-drawer');
+      return;
+    }
+    const state = window.__portfolioScrollLockState;
+    if (!state || !state.locks.has('code-drawer')) return;
+    state.locks.delete('code-drawer');
+    if (state.locks.size === 0 && state.cleanup) {
+      state.cleanup();
+    }
+  }
 
   const style = document.createElement('style');
   style.textContent = `
@@ -53,7 +106,7 @@
     }
     @media (min-width: 640px) {
       .work-drawer-shifted.is-shifted-left {
-        transform: translateX(-24vw) !important;
+        transform: translateX(-20vw) !important;
       }
     }
     .code-drawer-backdrop {
@@ -65,31 +118,36 @@
       background: transparent;
       opacity: 0;
       pointer-events: none;
+      overscroll-behavior: none;
       transition: opacity 0.2s ease;
     }
     .code-drawer-backdrop.open {
       opacity: 1;
       pointer-events: auto;
     }
+    .code-drawer-backdrop.standalone-dim.open {
+      background: rgba(103, 50, 59, 0.28);
+    }
     .code-drawer-panel {
       display: flex;
       flex-direction: column;
       height: 100dvh;
-      width: 94vw;
-      max-width: 880px;
+      width: 95vw;
+      max-width: 980px;
       background: #ECE0A9;
       color: #67323B;
       border-left: 1px solid rgba(103, 50, 59, 0.3);
       box-shadow: inset 1px 0 0 rgba(255, 254, 238, 0.55), -16px 0 40px rgba(103, 50, 59, 0.24);
       transform: translateX(100%);
       transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      overscroll-behavior: contain;
       cursor: default;
     }
     @media (min-width: 640px) {
-      .code-drawer-panel { width: 64vw; }
+      .code-drawer-panel { width: 74vw; }
     }
     @media (min-width: 1024px) {
-      .code-drawer-panel { width: 58vw; }
+      .code-drawer-panel { width: 64vw; }
     }
     .code-drawer-backdrop.open .code-drawer-panel {
       transform: translateX(0);
@@ -176,7 +234,7 @@
             </button>
           </div>
         </div>
-        <iframe id="code-drawer-iframe" title="コード解説" class="w-full flex-1 border-0 bg-[#ECE0A9]"></iframe>
+        <iframe id="code-drawer-iframe" title="コード解説" class="w-full flex-1 border-0 bg-[#ECE0A9] overscroll-contain"></iframe>
       </aside>
     `;
 
@@ -213,6 +271,39 @@
     codeDrawerAside.addEventListener('click', (e) => e.stopPropagation());
     codeDrawerOverlay.querySelector('#code-drawer-close').addEventListener('click', closeCodeDrawer);
 
+    // Block wheel/touch scroll leakage on dimmed backdrop or header behind the frontmost drawer
+    const preventBackdropScroll = (e) => {
+      if (e.target === codeDrawerOverlay || (codeDrawerHeader && codeDrawerHeader.contains(e.target))) {
+        e.preventDefault();
+      }
+    };
+    codeDrawerOverlay.addEventListener('wheel', preventBackdropScroll, { passive: false });
+    codeDrawerOverlay.addEventListener('touchmove', preventBackdropScroll, { passive: false });
+
+    codeDrawerIframe.addEventListener('load', () => {
+      try {
+        const win = codeDrawerIframe.contentWindow;
+        const doc = codeDrawerIframe.contentDocument;
+        if (win && doc && !doc.documentElement.dataset.scrollGuardBound) {
+          doc.documentElement.dataset.scrollGuardBound = '1';
+          win.addEventListener('wheel', (e) => {
+            if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+            const scroller = doc.scrollingElement || doc.documentElement;
+            const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+            if (maxScroll <= 0) {
+              e.preventDefault();
+            } else if (e.deltaY < 0 && scroller.scrollTop <= 0) {
+              e.preventDefault();
+            } else if (e.deltaY > 0 && scroller.scrollTop >= maxScroll - 1) {
+              e.preventDefault();
+            }
+          }, { passive: false, capture: true });
+        }
+      } catch (_err) {
+        // ignore
+      }
+    });
+
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && isCodeDrawerOpen) {
         e.stopImmediatePropagation();
@@ -221,36 +312,61 @@
     }, true);
   }
 
-  function openCodeDrawer(entry) {
+  function openCodeDrawer(entry, options) {
     ensureCodeDrawer();
     syncDrawerHeaderHeights();
+    const isStandalone = Boolean(options && options.standalone);
+    codeDrawerMode = isStandalone ? 'standalone' : (activeWorkAside ? 'attached' : 'standalone');
     isCodeDrawerOpen = true;
+    acquireCodeScrollLock();
 
     codeDrawerIndexEl.textContent = entry.index;
     codeDrawerTitleEl.textContent = entry.label;
     codeDrawerNewTabLink.href = entry.url;
     if (codeDrawerIframe.getAttribute('src') !== entry.url) {
       codeDrawerIframe.setAttribute('src', entry.url);
+    } else {
+      try {
+        if (codeDrawerIframe.contentWindow) {
+          codeDrawerIframe.contentWindow.scrollTo(0, 0);
+        }
+      } catch (_err) {
+        // ignore cross-origin access if any
+      }
     }
 
-    if (activeWorkAside) {
+    if (codeDrawerMode === 'attached' && activeWorkAside) {
+      codeDrawerOverlay.classList.remove('standalone-dim');
       activeWorkAside.classList.add('work-drawer-shifted', 'is-shifted-left');
-    }
-    if (activeWorkBackdrop) {
-      activeWorkBackdrop.classList.add('is-deeper-dim');
+      if (activeWorkBackdrop) {
+        activeWorkBackdrop.classList.add('is-deeper-dim');
+      }
+    } else {
+      codeDrawerOverlay.classList.add('standalone-dim');
+      if (activeWorkAside) {
+        activeWorkAside.classList.remove('is-shifted-left');
+      }
+      if (activeWorkBackdrop) {
+        activeWorkBackdrop.classList.remove('is-deeper-dim');
+      }
     }
 
+    void codeDrawerOverlay.offsetWidth;
     requestAnimationFrame(() => {
-      codeDrawerOverlay.classList.add('open');
+      if (isCodeDrawerOpen && codeDrawerOverlay) {
+        codeDrawerOverlay.classList.add('open');
+      }
     });
   }
 
   function closeCodeDrawer() {
     if (!isCodeDrawerOpen) return;
     isCodeDrawerOpen = false;
+    codeDrawerMode = 'standalone';
+    releaseCodeScrollLock();
 
     if (codeDrawerOverlay) {
-      codeDrawerOverlay.classList.remove('open');
+      codeDrawerOverlay.classList.remove('open', 'standalone-dim');
     }
     if (activeWorkAside) {
       activeWorkAside.classList.remove('is-shifted-left');
@@ -260,13 +376,30 @@
     }
   }
 
+  window.openCodeDrawerByWorkTitle = function (title) {
+    if (!title) return false;
+    const entry = CODE_PAGES[String(title).trim()];
+    if (!entry) return false;
+    openCodeDrawer(entry, { standalone: true });
+    return true;
+  };
+
+  window.closeCodeDrawer = closeCodeDrawer;
+
+  window.addEventListener('open-code-drawer', (e) => {
+    const title = e && e.detail && e.detail.title;
+    if (title) {
+      window.openCodeDrawerByWorkTitle(title);
+    }
+  });
+
   function syncWorkDrawerButton() {
     const titleEl = document.getElementById('work-drawer-title');
     if (!titleEl) {
       activeWorkDialog = null;
       activeWorkBackdrop = null;
       activeWorkAside = null;
-      if (isCodeDrawerOpen) closeCodeDrawer();
+      if (isCodeDrawerOpen && codeDrawerMode === 'attached') closeCodeDrawer();
       return;
     }
 
@@ -319,7 +452,7 @@
 
     if (!entry || !targetSection) {
       if (existingBtnWrap) existingBtnWrap.remove();
-      if (isCodeDrawerOpen) closeCodeDrawer();
+      if (isCodeDrawerOpen && codeDrawerMode === 'attached') closeCodeDrawer();
       return;
     }
 
@@ -342,7 +475,7 @@
 
     wrap.querySelector('button').addEventListener('click', (e) => {
       e.stopPropagation();
-      openCodeDrawer(entry);
+      openCodeDrawer(entry, { standalone: false });
     });
 
     targetSection.appendChild(wrap);

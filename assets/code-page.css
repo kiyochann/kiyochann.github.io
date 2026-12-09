@@ -26,6 +26,7 @@
 
 html {
   scroll-behavior: smooth;
+  overscroll-behavior: contain;
 }
 
 body {
@@ -34,6 +35,7 @@ body {
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.85;
+  overscroll-behavior: contain;
   -webkit-font-smoothing: antialiased;
 }
 
