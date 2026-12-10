@@ -9,7 +9,7 @@ import {
   Play
 } from 'lucide-react';
 import { ArchitectureDiagram } from './components/ArchitectureDiagram';
-import { FudaButton, FudaWindTransfer } from './components/FudaButton';
+import { FudaButton, FudaWindTransfer, type FudaLandingInfo } from './components/FudaButton';
 import { MediaPreview } from './components/MediaPreview';
 import { SelfPRDrawer } from './components/SelfPRDrawer';
 import { WorkDrawer } from './components/WorkDrawer';
@@ -44,8 +44,20 @@ export default function App() {
   const [aboutPrInView, setAboutPrInView] = useState(false);
   const [fudaImpulse, setFudaImpulse] = useState(0);
   const [fudaFlying, setFudaFlying] = useState(false);
-  const [headerCatchKey, setHeaderCatchKey] = useState(0);
-  const [aboutCatchKey, setAboutCatchKey] = useState(0);
+  const [headerCatch, setHeaderCatch] = useState<FudaLandingInfo>({
+    key: 0,
+    tiltDeg: 0,
+    yawDeg: 0,
+    velocityX: 0,
+    velocityY: 0
+  });
+  const [aboutCatch, setAboutCatch] = useState<FudaLandingInfo>({
+    key: 0,
+    tiltDeg: 0,
+    yawDeg: 0,
+    velocityX: 0,
+    velocityY: 0
+  });
   const aboutFudaRef = useRef<HTMLDivElement>(null);
   const headerFudaSlotRef = useRef<HTMLDivElement>(null);
   const aboutFudaSlotRef = useRef<HTMLDivElement>(null);
@@ -228,7 +240,7 @@ export default function App() {
         </div>
 
         <div
-          style={{ clipPath: 'inset(0px -40px -240px -40px)' }}
+          style={{ clipPath: 'inset(0px -70px -240px -70px)' }}
           className="pointer-events-none relative z-10 w-full h-0"
         >
           <div className="px-3 sm:px-6 lg:px-10">
@@ -239,14 +251,14 @@ export default function App() {
               >
                 <FudaButton
                   variant="header"
-                  visible={!aboutPrInView}
-                  paperHidden={fudaFlying}
-                  catchKey={headerCatchKey}
+                  hasPaper={!aboutPrInView && !fudaFlying}
+                  isFlying={fudaFlying}
+                  catchInfo={headerCatch}
                   paperRef={headerFudaPaperRef}
                   onClick={openPrDrawer}
                   impulseKey={fudaImpulse}
-                  tabIndex={aboutPrInView ? -1 : 0}
-                  ariaHidden={aboutPrInView}
+                  tabIndex={aboutPrInView || fudaFlying ? -1 : 0}
+                  ariaHidden={aboutPrInView || fudaFlying}
                 />
               </div>
             </div>
@@ -1038,19 +1050,19 @@ export default function App() {
                   {/* 欄をつけず、カードの下端からそのまま紐と札を垂らす */}
                   <div
                     ref={aboutFudaSlotRef}
-                    style={{ clipPath: 'inset(0px -40px -240px -40px)' }}
+                    style={{ clipPath: 'inset(0px -70px -240px -70px)' }}
                     className="pointer-events-none relative z-10 flex justify-center h-0"
                   >
                     <FudaButton
                       variant="about"
-                      visible={aboutPrInView}
-                      paperHidden={fudaFlying}
-                      catchKey={aboutCatchKey}
+                      hasPaper={aboutPrInView && !fudaFlying}
+                      isFlying={fudaFlying}
+                      catchInfo={aboutCatch}
                       paperRef={aboutFudaPaperRef}
                       onClick={openPrDrawer}
                       impulseKey={fudaImpulse}
-                      tabIndex={aboutPrInView ? 0 : -1}
-                      ariaHidden={!aboutPrInView}
+                      tabIndex={!aboutPrInView || fudaFlying ? -1 : 0}
+                      ariaHidden={!aboutPrInView || fudaFlying}
                     />
                   </div>
                 </div>
@@ -1225,11 +1237,11 @@ export default function App() {
         headerPaperRef={headerFudaPaperRef}
         aboutPaperRef={aboutFudaPaperRef}
         onFlightChange={setFudaFlying}
-        onLand={(dest) => {
+        onLand={(dest, landing) => {
           if (dest === 'header') {
-            setHeaderCatchKey((k) => k + 1);
+            setHeaderCatch((prev) => ({ key: prev.key + 1, ...landing }));
           } else {
-            setAboutCatchKey((k) => k + 1);
+            setAboutCatch((prev) => ({ key: prev.key + 1, ...landing }));
           }
         }}
         onClick={openPrDrawer}

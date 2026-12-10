@@ -1,17 +1,27 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
+
+export interface FudaLandingInfo {
+  key: number;
+  tiltDeg: number;
+  yawDeg: number;
+  velocityX: number;
+  velocityY: number;
+}
 
 interface FudaButtonProps {
   variant: 'header' | 'about';
-  visible: boolean;
-  paperHidden?: boolean;
-  catchKey?: number;
+  hasPaper: boolean;
+  isFlying?: boolean;
+  catchInfo?: FudaLandingInfo;
   onClick: () => void;
   impulseKey?: number;
   tabIndex?: number;
   ariaHidden?: boolean;
   paperRef?: RefObject<HTMLButtonElement | null>;
 }
+
+const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
 function FudaPaperInner() {
   return (
@@ -46,9 +56,9 @@ function FudaPaperInner() {
 
 export function FudaButton({
   variant,
-  visible,
-  paperHidden = false,
-  catchKey = 0,
+  hasPaper,
+  isFlying = false,
+  catchInfo,
   onClick,
   impulseKey = 0,
   tabIndex,
@@ -57,13 +67,6 @@ export function FudaButton({
 }: FudaButtonProps) {
   const shouldReduceMotion = useReducedMotion();
   const isHeader = variant === 'header';
-  const [isInitialLoad, setIsInitialLoad] = useState(isHeader);
-
-  useEffect(() => {
-    if (isHeader && !visible) {
-      setIsInitialLoad(false);
-    }
-  }, [isHeader, visible]);
 
   // Exact pixel alignment between cord end and punched hole center:
   // button border (1px) + pt-[12px] + half of 8px hole (4px) = 17px
@@ -74,24 +77,32 @@ export function FudaButton({
   const cordEndY = svgHeight;
   const knotY = svgHeight - 3;
 
-  // Ambient sway driven by page scroll (with organic randomness), drawer breeze & wind-catch
+  // Coupled cord + paper pendulum physics
   const rawSway = useMotionValue(0);
-  const smoothSway = useSpring(rawSway, { stiffness: 82, damping: 6.2, mass: 1.0 });
+  const smoothSway = useSpring(rawSway, { stiffness: 96, damping: 5.2, mass: 0.92 });
   const rawPaperFlutter = useMotionValue(0);
   const smoothPaperFlutter = useSpring(rawPaperFlutter, {
-    stiffness: 150,
-    damping: 6.8,
-    mass: 0.45
+    stiffness: 145,
+    damping: 5.8,
+    mass: 0.42
   });
+  const rawSnagTug = useMotionValue(0);
+  const smoothSnagTug = useSpring(rawSnagTug, { stiffness: 280, damping: 14, mass: 0.5 });
+
+  const paperYaw = useTransform(smoothPaperFlutter, (deg) => clamp(deg * 1.5, -24, 24));
+  const paperPitch = useTransform(smoothPaperFlutter, (deg) => Math.min(10, Math.abs(deg) * 0.55));
+
   const lastScrollYRef = useRef(typeof window !== 'undefined' ? window.scrollY : 0);
   const lastGustTimeRef = useRef(0);
-  const nextGustGapRef = useRef(85);
+  const nextGustGapRef = useRef(75);
   const resetTimerRef = useRef<number | null>(null);
   const prevImpulseRef = useRef(impulseKey);
-  const prevCatchRef = useRef(catchKey);
+  const prevCatchKeyRef = useRef(catchInfo?.key ?? 0);
+  const prevHasPaperRef = useRef(hasPaper);
 
+  // Scroll breeze affecting both cord (even empty, lightly) and paper
   useEffect(() => {
-    if (shouldReduceMotion || !visible || paperHidden) {
+    if (shouldReduceMotion) {
       rawSway.set(0);
       rawPaperFlutter.set(0);
       return;
@@ -112,16 +123,16 @@ export function FudaButton({
       const now = performance.now();
       if (now - lastGustTimeRef.current >= nextGustGapRef.current) {
         lastGustTimeRef.current = now;
-        nextGustGapRef.current = 65 + Math.random() * 65;
+        nextGustGapRef.current = 60 + Math.random() * 60;
 
         const intensity = Math.min(1, Math.abs(delta) / 22);
-        const dirBase = Math.max(-4.8, Math.min(4.8, delta * 0.16));
+        const dirBase = clamp(delta * 0.16, -4.8, 4.8);
         const randomGust = (Math.random() - 0.5) * (7.5 + intensity * 7.5);
-        const swayTarget = Math.max(-10, Math.min(10, dirBase + randomGust));
-        const flutterTarget = (Math.random() - 0.5) * (4.8 + intensity * 5.2);
-
-        rawSway.set(swayTarget);
-        rawPaperFlutter.set(flutterTarget);
+        const swayScale = hasPaper ? 1 : 0.42;
+        rawSway.set(clamp(dirBase + randomGust, -10, 10) * swayScale);
+        if (hasPaper) {
+          rawPaperFlutter.set((Math.random() - 0.5) * (5.6 + intensity * 6));
+        }
       }
 
       if (resetTimerRef.current !== null) {
@@ -130,7 +141,7 @@ export function FudaButton({
       resetTimerRef.current = window.setTimeout(() => {
         rawSway.set(0);
         rawPaperFlutter.set(0);
-      }, 115);
+      }, 120);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -140,131 +151,109 @@ export function FudaButton({
         window.clearTimeout(resetTimerRef.current);
       }
     };
-  }, [visible, paperHidden, shouldReduceMotion, rawSway, rawPaperFlutter]);
+  }, [hasPaper, shouldReduceMotion, rawSway, rawPaperFlutter]);
 
+  // Drawer breeze impulse
   useEffect(() => {
     if (impulseKey === prevImpulseRef.current) return;
     prevImpulseRef.current = impulseKey;
-    if (shouldReduceMotion || !visible || paperHidden) return;
+    if (shouldReduceMotion || !hasPaper) return;
 
     const sign = Math.random() > 0.35 ? -1 : 1;
     rawSway.set(sign * (4.5 + Math.random() * 3.5));
-    rawPaperFlutter.set(-sign * (2.5 + Math.random() * 2.5));
+    rawPaperFlutter.set(-sign * (3 + Math.random() * 2.5));
     const timer = window.setTimeout(() => {
       rawSway.set(0);
       rawPaperFlutter.set(0);
     }, 125);
     return () => window.clearTimeout(timer);
-  }, [impulseKey, visible, paperHidden, shouldReduceMotion, rawSway, rawPaperFlutter]);
+  }, [impulseKey, hasPaper, shouldReduceMotion, rawSway, rawPaperFlutter]);
 
+  // Gentle cord recoil when wind blows the paper off this cord
   useEffect(() => {
-    if (catchKey === prevCatchRef.current) return;
-    prevCatchRef.current = catchKey;
-    if (shouldReduceMotion || !visible) return;
+    const wasHolding = prevHasPaperRef.current;
+    prevHasPaperRef.current = hasPaper;
+    if (shouldReduceMotion) return;
 
-    // Physical CSS rotation: +deg swings bottom left (blown from header->about), -deg swings bottom right (about->header)
-    const catchSign = isHeader ? -1 : 1;
-    rawSway.set(catchSign * 8.5);
-    rawPaperFlutter.set(-catchSign * 6.0);
-    const timer = window.setTimeout(() => {
+    if (wasHolding && !hasPaper && isFlying) {
+      const recoilDir = isHeader ? -1 : 1;
+      rawSway.set(recoilDir * 7.5);
+      const timer = window.setTimeout(() => {
+        rawSway.set(0);
+      }, 120);
+      return () => window.clearTimeout(timer);
+    }
+  }, [hasPaper, isFlying, isHeader, shouldReduceMotion, rawSway]);
+
+  // Catch snag physics: flying tag stops at the hole while body & cord whip from momentum
+  useLayoutEffect(() => {
+    const nextKey = catchInfo?.key ?? 0;
+    if (nextKey === prevCatchKeyRef.current) return;
+    prevCatchKeyRef.current = nextKey;
+    if (shouldReduceMotion || !hasPaper) return;
+
+    const arrivalTilt = catchInfo?.tiltDeg ?? (isHeader ? -8 : 8);
+    const vx = catchInfo?.velocityX ?? (isHeader ? 340 : -340);
+    const vy = catchInfo?.velocityY ?? 0;
+
+    // Inertia swings the bottom of the paper along its arrival velocity direction:
+    // moving LEFT (vx < 0) => bottom swings LEFT => positive CSS rotateZ; moving RIGHT => negative rotateZ
+    const inertiaDir = vx !== 0 ? (vx < 0 ? 1 : -1) : isHeader ? -1 : 1;
+    const speedFactor = clamp(Math.abs(vx) / 360, 0.55, 1.35);
+
+    const cordWhip = inertiaDir * 13.5 * speedFactor;
+    const paperWhip = inertiaDir * 19.5 * speedFactor;
+    const tugPx = clamp(Math.abs(vy) * 0.012 + 2.5, 2, 6.5);
+
+    // Continuity at the exact catch frame, then whip forward and damp out like a real pendulum
+    smoothPaperFlutter.jump(arrivalTilt);
+    rawSway.set(cordWhip);
+    rawPaperFlutter.set(paperWhip);
+    rawSnagTug.set(tugPx);
+
+    const tugTimer = window.setTimeout(() => {
+      rawSnagTug.set(0);
+    }, 85);
+
+    const releaseTimer = window.setTimeout(() => {
       rawSway.set(0);
       rawPaperFlutter.set(0);
-    }, 145);
-    return () => window.clearTimeout(timer);
-  }, [catchKey, visible, isHeader, shouldReduceMotion, rawSway, rawPaperFlutter]);
+    }, 125);
 
-  const hiddenAnimate = {
-    y: shouldReduceMotion ? 0 : isHeader ? -85 : -125,
-    opacity: shouldReduceMotion ? 0 : 1,
-    rotate: 0
-  };
-
-  const visibleAnimate = {
-    y: shouldReduceMotion ? 0 : isInitialLoad ? [-118, 5, -2, 0] : 0,
-    opacity: 1,
-    rotate: shouldReduceMotion
-      ? 0
-      : isInitialLoad
-        ? [-1.5, 2.2, -4.5, 2.6, -1.2, 0.5, 0]
-        : 0
-  };
-
-  const showPaper = visible && !paperHidden;
+    return () => {
+      window.clearTimeout(tugTimer);
+      window.clearTimeout(releaseTimer);
+    };
+  }, [
+    catchInfo,
+    hasPaper,
+    isHeader,
+    shouldReduceMotion,
+    rawSway,
+    rawPaperFlutter,
+    rawSnagTug,
+    smoothPaperFlutter
+  ]);
 
   return (
     <motion.div
-      initial={
-        isHeader
-          ? {
-              y: shouldReduceMotion ? 0 : -118,
-              opacity: 1,
-              rotate: shouldReduceMotion ? 0 : -1.5
-            }
-          : {
-              y: shouldReduceMotion ? 0 : -125,
-              opacity: 1,
-              rotate: 0
-            }
-      }
-      animate={visible ? visibleAnimate : hiddenAnimate}
-      transition={
-        visible
-          ? isInitialLoad
-            ? {
-                y: shouldReduceMotion
-                  ? { duration: 0.01 }
-                  : {
-                      duration: 0.95,
-                      times: [0, 0.66, 0.85, 1],
-                      ease: ['easeIn', 'easeOut', 'easeInOut'],
-                      delay: 0.12
-                    },
-                opacity: { duration: 0.01 },
-                rotate: shouldReduceMotion
-                  ? { duration: 0.01 }
-                  : {
-                      duration: 1.9,
-                      ease: 'easeInOut',
-                      delay: 0.12
-                    }
-              }
-            : {
-                y: shouldReduceMotion
-                  ? { duration: 0.01 }
-                  : {
-                      duration: 0.2,
-                      ease: [0.22, 1, 0.36, 1],
-                      delay: 0
-                    },
-                opacity: { duration: 0.01 },
-                rotate: { duration: 0.01 }
-              }
-          : {
-              y: {
-                duration: shouldReduceMotion ? 0.01 : 0.26,
-                delay: shouldReduceMotion ? 0 : 0.11,
-                ease: [0.32, 0, 0.67, 0]
-              },
-              opacity: { duration: 0.01 },
-              rotate: { duration: shouldReduceMotion ? 0.01 : 0.24 }
-            }
-      }
       style={{
         marginTop: `-${hiddenTail}px`,
-        transformOrigin: `50% ${hiddenTail}px`
+        transformOrigin: `50% ${hiddenTail}px`,
+        y: shouldReduceMotion ? 0 : smoothSnagTug
       }}
       className={`inline-flex flex-col items-center ${
-        showPaper ? 'pointer-events-auto' : 'pointer-events-none'
+        hasPaper ? 'pointer-events-auto' : 'pointer-events-none'
       }`}
     >
       <motion.div
         style={{
-          rotate: smoothSway,
+          rotate: shouldReduceMotion ? 0 : smoothSway,
           transformOrigin: `50% ${hiddenTail}px`
         }}
         className="relative flex flex-col items-center"
       >
-        {/* 紐：留め具の裏から札の穴の中心まで一直線に接続（ホバー時は動かない） */}
+        {/* 紐：常に留め具から垂れており、風が吹くと揺れ、飛んできた札を先端で受け止める */}
         <svg
           width="20"
           height={svgHeight}
@@ -302,49 +291,76 @@ export function FudaButton({
           />
         </svg>
 
-        {/* 札：上下どちらも同じ縦長・薄和紙仕様。ホバー時は穴の中心を支点に札だけが揺れる */}
-        <motion.div
-          style={{
-            rotate: smoothPaperFlutter,
-            transformOrigin: `50% ${holeCenterOffset}px`,
-            opacity: showPaper ? 1 : 0
-          }}
-          className="relative z-10"
-        >
-          <motion.button
-            ref={paperRef}
-            type="button"
-            onClick={onClick}
-            tabIndex={showPaper ? tabIndex : -1}
-            aria-hidden={!showPaper || ariaHidden}
-            aria-label="自己PRを開く"
-            whileHover={
-              shouldReduceMotion || !showPaper
-                ? undefined
-                : {
-                    rotate: -3.6,
-                    transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
-                  }
-            }
-            whileTap={
-              shouldReduceMotion || !showPaper
-                ? undefined
-                : {
-                    rotate: -1.5,
-                    scale: 0.985,
-                    transition: { duration: 0.14 }
-                  }
-            }
-            style={{ transformOrigin: `50% ${holeCenterOffset}px` }}
-            className="group relative z-10 w-[36px] cursor-pointer border border-[#745350]/55 bg-[#FFFEEE]/95 pt-[12px] pb-3 text-[#67323B] shadow-[0_6px_14px_rgba(103,50,59,0.14)] transition-colors duration-200 hover:border-[#C8625C] hover:bg-[#FFFDF2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8625C]"
+        {/* 札：影なしの薄和紙仕様。ホバー・風揺れ時は穴の中心を支点に3Dで軽やかに揺れる */}
+        <div style={{ perspective: '520px' }} className="relative z-10">
+          <motion.div
+            style={{
+              rotateZ: shouldReduceMotion ? 0 : smoothPaperFlutter,
+              rotateY: shouldReduceMotion ? 0 : paperYaw,
+              rotateX: shouldReduceMotion ? 0 : paperPitch,
+              transformOrigin: `50% ${holeCenterOffset}px`,
+              opacity: hasPaper ? 1 : 0
+            }}
           >
-            <FudaPaperInner />
-          </motion.button>
-        </motion.div>
+            <motion.button
+              ref={paperRef}
+              type="button"
+              onClick={onClick}
+              tabIndex={hasPaper ? tabIndex : -1}
+              aria-hidden={!hasPaper || ariaHidden}
+              aria-label="自己PRを開く"
+              whileHover={
+                shouldReduceMotion || !hasPaper
+                  ? undefined
+                  : {
+                      rotateZ: -4.2,
+                      rotateY: 11,
+                      transition: { type: 'spring', stiffness: 170, damping: 8.5, mass: 0.55 }
+                    }
+              }
+              whileTap={
+                shouldReduceMotion || !hasPaper
+                  ? undefined
+                  : {
+                      rotateZ: -1.5,
+                      scale: 0.98,
+                      transition: { duration: 0.12 }
+                    }
+              }
+              style={{ transformOrigin: `50% ${holeCenterOffset}px` }}
+              className="group relative z-10 w-[36px] cursor-pointer border border-[#745350]/55 bg-[#FFFEEE]/95 pt-[12px] pb-3 text-[#67323B] transition-colors duration-200 hover:border-[#C8625C] hover:bg-[#FFFDF2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8625C]"
+            >
+              <FudaPaperInner />
+            </motion.button>
+          </motion.div>
+        </div>
       </motion.div>
     </motion.div>
   );
 }
+
+interface FlightSimState {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  rx: number;
+  ry: number;
+  rz: number;
+  age: number;
+  durationEst: number;
+  phaseA: number;
+  phaseB: number;
+  phaseC: number;
+  lastDest: { x: number; y: number };
+  destVx: number;
+  destVy: number;
+}
+
+const smoothstep = (edge0: number, edge1: number, x: number) => {
+  const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+  return t * t * (3 - 2 * t);
+};
 
 interface FudaWindTransferProps {
   target: 'header' | 'about';
@@ -353,7 +369,10 @@ interface FudaWindTransferProps {
   headerPaperRef: RefObject<HTMLButtonElement | null>;
   aboutPaperRef: RefObject<HTMLButtonElement | null>;
   onFlightChange: (flying: boolean) => void;
-  onLand: (destination: 'header' | 'about') => void;
+  onLand: (
+    destination: 'header' | 'about',
+    landing: { tiltDeg: number; yawDeg: number; velocityX: number; velocityY: number }
+  ) => void;
   onClick: () => void;
 }
 
@@ -369,10 +388,14 @@ export function FudaWindTransfer({
 }: FudaWindTransferProps) {
   const shouldReduceMotion = useReducedMotion();
   const [flyingTarget, setFlyingTarget] = useState<'header' | 'about' | null>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const flyingElRef = useRef<HTMLButtonElement>(null);
   const prevTargetRef = useRef<'header' | 'about'>(target);
-  const currentPosRef = useRef<{ x: number; y: number; rot: number } | null>(null);
-  const initialTransformRef = useRef<string>('translate3d(-9999px, -9999px, 0)');
+  const simRef = useRef<FlightSimState | null>(null);
+  const initialWrapperTransformRef = useRef<string>('translate3d(-9999px, -9999px, 0)');
+  const initialPaperTransformRef = useRef<string>(
+    'rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)'
+  );
   const rafRef = useRef<number | null>(null);
   const onFlightChangeRef = useRef(onFlightChange);
   const onLandRef = useRef(onLand);
@@ -396,29 +419,71 @@ export function FudaWindTransfer({
     prevTargetRef.current = target;
 
     if (shouldReduceMotion) {
+      simRef.current = null;
       onFlightChangeRef.current(false);
-      onLandRef.current(target);
+      onLandRef.current(target, { tiltDeg: 0, yawDeg: 0, velocityX: 0, velocityY: 0 });
       return;
     }
 
-    let startPos = currentPosRef.current;
-    if (!startPos) {
+    const destOrigin = getSlotPaperOrigin(target);
+    const goingToAbout = target === 'about';
+
+    let sim = simRef.current;
+    if (sim) {
+      // Mid-air wind shift when scroll direction reverses during flight
+      sim.age = 0.08;
+      sim.vy -= 120;
+      sim.vx += goingToAbout ? -110 : 110;
+      if (destOrigin) {
+        const dist = Math.hypot(destOrigin.x - sim.x, destOrigin.y - sim.y);
+        sim.durationEst = clamp(0.72 + dist / 2600, 0.72, 0.98);
+        sim.lastDest = destOrigin;
+      }
+    } else {
+      let startOrigin: { x: number; y: number } | null = null;
       const fromPaper = fromSide === 'header' ? headerPaperRef.current : aboutPaperRef.current;
       if (fromPaper) {
         const r = fromPaper.getBoundingClientRect();
-        startPos = { x: r.left, y: r.top, rot: 0 };
+        startOrigin = { x: r.left + r.width / 2 - 18, y: r.top };
       } else {
-        const fallback = getSlotPaperOrigin(fromSide);
-        if (fallback) {
-          startPos = { x: fallback.x, y: fallback.y, rot: 0 };
-        }
+        startOrigin = getSlotPaperOrigin(fromSide);
       }
-    }
 
-    if (!startPos) {
-      onFlightChangeRef.current(false);
-      onLandRef.current(target);
-      return;
+      if (!startOrigin || !destOrigin) {
+        onFlightChangeRef.current(false);
+        onLandRef.current(target, { tiltDeg: 0, yawDeg: 0, velocityX: 0, velocityY: 0 });
+        return;
+      }
+
+      const dist0 = Math.hypot(destOrigin.x - startOrigin.x, destOrigin.y - startOrigin.y);
+      const jitter = 0.9 + Math.random() * 0.2;
+
+      // Strong gusty launch lifting the light tag off the cord into the wind stream
+      const initVx = goingToAbout
+        ? (-220 - Math.min(120, dist0 * 0.14)) * jitter
+        : (210 + Math.min(120, dist0 * 0.14)) * jitter;
+      const initVy = goingToAbout
+        ? (-210 - Math.min(90, dist0 * 0.08)) * jitter
+        : (-280 - Math.min(100, dist0 * 0.09)) * jitter;
+
+      sim = {
+        x: startOrigin.x,
+        y: startOrigin.y,
+        vx: initVx,
+        vy: initVy,
+        rx: goingToAbout ? 14 : -12,
+        ry: goingToAbout ? -24 : 24,
+        rz: goingToAbout ? -10 : 10,
+        age: 0,
+        durationEst: clamp(0.75 + dist0 / 2600, 0.78, 1.02),
+        phaseA: Math.random() * Math.PI * 2,
+        phaseB: Math.random() * Math.PI * 2,
+        phaseC: Math.random() * Math.PI * 2,
+        lastDest: destOrigin,
+        destVx: 0,
+        destVy: 0
+      };
+      simRef.current = sim;
     }
 
     if (rafRef.current !== null) {
@@ -426,96 +491,145 @@ export function FudaWindTransfer({
       rafRef.current = null;
     }
 
-    initialTransformRef.current = `translate3d(${startPos.x.toFixed(2)}px, ${startPos.y.toFixed(
+    initialWrapperTransformRef.current = `translate3d(${sim.x.toFixed(2)}px, ${sim.y.toFixed(
       2
-    )}px, 0) rotate(${startPos.rot.toFixed(2)}deg)`;
+    )}px, 0)`;
+    initialPaperTransformRef.current = `rotateX(${sim.rx.toFixed(2)}deg) rotateY(${sim.ry.toFixed(
+      2
+    )}deg) rotateZ(${sim.rz.toFixed(2)}deg) scale(1)`;
 
     onFlightChangeRef.current(true);
     setFlyingTarget(target);
 
-    const startTime = performance.now();
-    const duration = 680;
-    const startX = startPos.x;
-    const startY = startPos.y;
-    const startRot = startPos.rot;
-    const goingToAbout = target === 'about';
+    let lastNow = performance.now();
 
     const tick = (now: number) => {
-      const elapsed = now - startTime;
-      const raw = Math.min(1, elapsed / duration);
+      const state = simRef.current;
+      if (!state) return;
 
-      const dest = getSlotPaperOrigin(target);
-      const endX = dest ? dest.x : startX;
-      const endY = dest ? dest.y : startY;
+      const dt = clamp((now - lastNow) / 1000, 0.001, 0.032);
+      lastNow = now;
+      state.age += dt;
 
-      let u = 0;
-      let dx = 0;
-      let dy = 0;
-      let rot = 0;
-      let scaleX = 1;
-
-      if (raw < 0.14) {
-        // Phase 1: 予備動作（風を受けてわずかに引き戻される）
-        const k = raw / 0.14;
-        const h = k * k * (3 - 2 * k);
-        u = -0.025 * h;
-        dx = (goingToAbout ? 10 : -10) * h;
-        dy = (goingToAbout ? -8 : 10) * h;
-        rot = (goingToAbout ? -11 : 12) * h;
-        scaleX = 1 - 0.07 * h;
-      } else if (raw < 0.82) {
-        // Phase 2: ひと吹きの突風（途中減速のない単一の加速カーブで紐へ飛ぶ）
-        const s = (raw - 0.14) / 0.68;
-        const w = Math.pow(s, 1.32);
-        const bell = Math.sin(s * Math.PI);
-        u = -0.025 + 1.065 * w;
-        dx =
-          (goingToAbout ? 10 : -10) * (1 - w) +
-          (goingToAbout ? 22 : -24) * bell +
-          (goingToAbout ? -14 : 14) * w;
-        dy =
-          (goingToAbout ? -8 : 10) * (1 - w) -
-          24 * bell +
-          (goingToAbout ? 10 : -10) * w;
-        const startTilt = goingToAbout ? -11 : 12;
-        const endTilt = goingToAbout ? 18 : -17;
-        const flutter = Math.sin(s * Math.PI * 2.5) * bell * 7;
-        rot = startTilt * (1 - w) + endTilt * w + (goingToAbout ? 12 : -12) * bell + flutter;
-        scaleX = 1 - 0.07 * (1 - w) - 0.18 * bell - 0.04 * w;
-      } else {
-        // Phase 3: オーバーシュートから紐に捕まって引き戻される
-        const c = (raw - 0.82) / 0.18;
-        const back = 1 - Math.pow(1 - c, 2.2);
-        u = 1.04 * (1 - back) + 1.0 * back;
-        dx = (goingToAbout ? -14 : 14) * (1 - back);
-        dy = (goingToAbout ? 10 : -10) * (1 - back);
-        const snagTilt = goingToAbout ? 18 : -17;
-        const settleTilt = goingToAbout ? 6 : -6;
-        rot = snagTilt * (1 - back) + settleTilt * back;
-        scaleX = 0.96 + 0.04 * back;
+      const liveDest = getSlotPaperOrigin(target);
+      if (liveDest) {
+        const rawDvx = clamp((liveDest.x - state.lastDest.x) / dt, -1400, 1400);
+        const rawDvy = clamp((liveDest.y - state.lastDest.y) / dt, -1400, 1400);
+        state.destVx += (rawDvx - state.destVx) * 0.35;
+        state.destVy += (rawDvy - state.destVy) * 0.35;
+        state.lastDest = liveDest;
       }
+      const dest = state.lastDest;
 
-      const blendStartRot = startRot * Math.max(0, 1 - raw * 4);
-      const finalRot = rot + blendStartRot;
-      const x = startX + (endX - startX) * u + dx;
-      const y = startY + (endY - startY) * u + dy;
+      const prevX = state.x;
+      const prevY = state.y;
 
-      currentPosRef.current = { x, y, rot: finalRot };
+      const ex = dest.x - state.x;
+      const ey = dest.y - state.y;
+      const dist = Math.hypot(ex, ey);
+      const invDist = dist > 0.001 ? 1 / dist : 0;
+      const ux = ex * invDist;
+      const uy = ey * invDist;
 
-      if (flyingElRef.current) {
-        flyingElRef.current.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(
+      // Relative velocity against possibly-scrolling cord slot
+      const rvx = state.vx - state.destVx;
+      const rvy = state.vy - state.destVy;
+      const vRad = rvx * ux + rvy * uy;
+      const vTanX = rvx - vRad * ux;
+      const vTanY = rvy - vRad * uy;
+
+      const u = clamp(state.age / state.durationEst, 0, 1);
+      const smoothU = u * u * (3 - 2 * u);
+      const overtime = Math.max(0, state.age - state.durationEst);
+
+      // Wind stream carries the paper briskly right into the cord without magnetic braking
+      const desiredSpeed = clamp(
+        240 + dist * (1.2 + 2.8 * smoothU) + overtime * 900,
+        260,
+        1500
+      );
+      const radialAccel = (desiredSpeed - vRad) * (1.8 + 5.5 * smoothU + overtime * 12);
+      const crossDrag = 1.6 + 8.5 * smoothU + overtime * 16;
+
+      // Gusty wind eddies mid-flight that taper cleanly before cord capture
+      const gustEnv = Math.sin(u * Math.PI) * (1 - smoothstep(0.75, 1.0, u));
+      const gustX =
+        (Math.sin(state.age * 4.5 + state.phaseA) * 260 +
+          Math.cos(state.age * 9.1 + state.phaseB) * 140) *
+        gustEnv;
+      const gustY = (Math.cos(state.age * 5.0 + state.phaseC) * 200 - 120) * gustEnv;
+
+      const ax = ux * radialAccel - vTanX * crossDrag + gustX;
+      const ay = uy * radialAccel - vTanY * crossDrag + gustY;
+
+      state.vx += ax * dt;
+      state.vy += ay * dt;
+      state.x += state.vx * dt;
+      state.y += state.vy * dt;
+
+      const speed = Math.hypot(state.vx, state.vy);
+      const speedEnv = clamp(speed / 460, 0.25, 1.15);
+      const flutterEnv = Math.max(0.35 * speedEnv, gustEnv * 0.95);
+
+      const dragRz = clamp(state.vx * 0.036, -30, 30);
+      const waveRz = Math.sin(state.age * 8.6 + state.phaseA) * 15 * gustEnv;
+      const targetRz = dragRz + waveRz;
+
+      const targetRy =
+        (Math.sin(state.age * 6.8 + state.phaseB) * 44 - clamp(state.vx * 0.032, -26, 26)) *
+        flutterEnv;
+      const targetRx =
+        (Math.cos(state.age * 7.5 + state.phaseC) * 26 + clamp(-state.vy * 0.03, -24, 24)) *
+        flutterEnv;
+
+      const rotAlpha = 1 - Math.exp(-15 * dt);
+      state.rx += (targetRx - state.rx) * rotAlpha;
+      state.ry += (targetRy - state.ry) * rotAlpha;
+      state.rz += (targetRz - state.rz) * rotAlpha;
+
+      // Continuous segment-to-point check so fast motion never tunnels past or teleports
+      const segDx = state.x - prevX;
+      const segDy = state.y - prevY;
+      const segLenSq = segDx * segDx + segDy * segDy;
+      const tProj =
+        segLenSq > 0.0001
+          ? clamp(((dest.x - prevX) * segDx + (dest.y - prevY) * segDy) / segLenSq, 0, 1)
+          : 0;
+      const closestX = prevX + segDx * tProj;
+      const closestY = prevY + segDy * tProj;
+      const closestDist = Math.hypot(dest.x - closestX, dest.y - closestY);
+
+      const scale = 1 + 0.04 * gustEnv;
+
+      if (wrapperRef.current) {
+        wrapperRef.current.style.transform = `translate3d(${state.x.toFixed(2)}px, ${state.y.toFixed(
           2
-        )}px, 0) rotate(${finalRot.toFixed(2)}deg) scaleX(${scaleX.toFixed(3)})`;
+        )}px, 0)`;
+      }
+      if (flyingElRef.current) {
+        flyingElRef.current.style.transform = `rotateX(${state.rx.toFixed(
+          2
+        )}deg) rotateY(${state.ry.toFixed(2)}deg) rotateZ(${state.rz.toFixed(
+          2
+        )}deg) scale(${scale.toFixed(3)})`;
       }
 
-      if (raw < 1) {
+      const caught = state.age > 0.35 && closestDist <= 8;
+
+      if (!caught) {
         rafRef.current = requestAnimationFrame(tick);
       } else {
         rafRef.current = null;
-        currentPosRef.current = null;
+        const landing = {
+          tiltDeg: clamp(state.rz, -22, 22),
+          yawDeg: clamp(state.ry, -26, 26),
+          velocityX: state.vx,
+          velocityY: state.vy
+        };
+        simRef.current = null;
         setFlyingTarget(null);
         onFlightChangeRef.current(false);
-        onLandRef.current(target);
+        onLandRef.current(target, landing);
       }
     };
 
@@ -532,21 +646,31 @@ export function FudaWindTransfer({
   if (!flyingTarget) return null;
 
   return (
-    <button
-      ref={flyingElRef}
-      type="button"
-      onClick={onClick}
-      aria-hidden="true"
-      tabIndex={-1}
+    <div
+      ref={wrapperRef}
       style={{
         left: 0,
         top: 0,
-        transform: initialTransformRef.current,
-        transformOrigin: '50% 17px'
+        transform: initialWrapperTransformRef.current,
+        perspective: '620px'
       }}
-      className="fixed z-40 w-[36px] cursor-pointer border border-[#745350]/55 bg-[#FFFEEE]/95 pt-[12px] pb-3 text-[#67323B] shadow-[0_14px_26px_rgba(103,50,59,0.22)] will-change-transform"
+      className="pointer-events-none fixed z-40 will-change-transform"
     >
-      <FudaPaperInner />
-    </button>
+      <button
+        ref={flyingElRef}
+        type="button"
+        onClick={onClick}
+        aria-hidden="true"
+        tabIndex={-1}
+        style={{
+          transform: initialPaperTransformRef.current,
+          transformOrigin: '50% 17px',
+          transformStyle: 'preserve-3d'
+        }}
+        className="pointer-events-auto relative w-[36px] cursor-pointer border border-[#745350]/55 bg-[#FFFEEE]/95 pt-[12px] pb-3 text-[#67323B] will-change-transform"
+      >
+        <FudaPaperInner />
+      </button>
+    </div>
   );
 }
