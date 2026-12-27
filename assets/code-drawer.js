@@ -3,9 +3,15 @@
 //  Integrates code-walkthrough pages into the existing work detail drawer.
 // ============================================================
 (function () {
+  const shootingGameCodePage = {
+    url: './code-shooting-game.html',
+    index: '02',
+    label: 'ShootingGame（AI不使用/クラス設計） · コード解説・細かな意図'
+  };
+
   const monochromeCodePage = {
     url: './code-monochrome.html',
-    index: '03',
+    index: '06',
     label: 'Monochrome（仮称） · コード解説・細かな意図'
   };
 
@@ -15,9 +21,11 @@
       index: '01',
       label: 'DialogueSystem · コード解説・細かな意図'
     },
+    ShootingGame: shootingGameCodePage,
+    'ShootingGame（AI不使用/クラス設計）': shootingGameCodePage,
     UnityDrawingSystem: {
       url: './code-unity-drawing-system.html',
-      index: '02',
+      index: '03',
       label: 'UnityDrawingSystem · コード解説・細かな意図'
     },
     Monochrome: monochromeCodePage,
@@ -134,7 +142,12 @@
       height: 100dvh;
       width: 95vw;
       max-width: 980px;
-      background: #ECE0A9;
+      background-color: #ECE0A9;
+      background-image:
+        linear-gradient(rgba(236, 224, 169, 0.36), rgba(236, 224, 169, 0.36)),
+        url('/images/kinako-texture.jpg');
+      background-repeat: repeat;
+      background-size: 420px 420px;
       color: #67323B;
       border-left: 1px solid rgba(103, 50, 59, 0.3);
       box-shadow: inset 1px 0 0 rgba(255, 254, 238, 0.55), -16px 0 40px rgba(103, 50, 59, 0.24);
@@ -161,6 +174,11 @@
     }
     .drawer-tactile-btn:hover {
       background-color: #F2CE79;
+      background-image:
+        linear-gradient(rgba(242, 206, 121, 0.46), rgba(242, 206, 121, 0.46)),
+        url('/images/kinako-texture.jpg');
+      background-repeat: repeat;
+      background-size: 360px 360px;
       color: #67323B;
       transform: translate(-1.5px, -1.5px);
       box-shadow: 3px 3px 0 #67323B;

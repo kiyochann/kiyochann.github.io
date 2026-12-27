@@ -31,6 +31,12 @@ html {
 
 body {
   background-color: var(--bg-cream);
+  background-image:
+    linear-gradient(rgba(236, 224, 169, 0.36), rgba(236, 224, 169, 0.36)),
+    url('../images/kinako-texture.jpg');
+  background-repeat: repeat;
+  background-size: 420px 420px;
+  background-attachment: fixed;
   color: var(--ink-enji);
   font-family: var(--font-sans);
   font-size: 14px;
@@ -67,7 +73,12 @@ p code, li code, td code, th code, .why-box code {
 
 /* Hero Card */
 .hero-card {
-  background: var(--bg-washi);
+  background-color: var(--bg-washi);
+  background-image:
+    linear-gradient(rgba(255, 254, 238, 0.06), rgba(255, 254, 238, 0.06)),
+    url('../images/shiroan-texture.jpg?v=3');
+  background-repeat: repeat;
+  background-size: 380px 380px;
   border: 2px solid rgba(116, 83, 80, 0.55);
   box-shadow: 6px 6px 0 var(--ink-brown);
   margin-bottom: 2.25rem;
@@ -79,7 +90,12 @@ p code, li code, td code, th code, .why-box code {
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
-  background: var(--ink-brown);
+  background-color: var(--ink-brown);
+  background-image:
+    linear-gradient(rgba(116, 83, 80, 0.62), rgba(116, 83, 80, 0.62)),
+    url('../images/azuki-texture.jpg?v=2');
+  background-repeat: repeat;
+  background-size: 340px 340px;
   color: var(--bg-washi);
   padding: 0.7rem 1.25rem;
   border-bottom: 1px solid rgba(103, 50, 59, 0.25);
@@ -201,7 +217,12 @@ p code, li code, td code, th code, .why-box code {
 
 /* Washi Content Boxes */
 .washi-box {
-  background: var(--bg-washi);
+  background-color: var(--bg-washi);
+  background-image:
+    linear-gradient(rgba(255, 254, 238, 0.06), rgba(255, 254, 238, 0.06)),
+    url('../images/shiroan-texture.jpg?v=3');
+  background-repeat: repeat;
+  background-size: 380px 380px;
   border: 1px solid rgba(116, 83, 80, 0.35);
   padding: 1.15rem 1.35rem;
   margin-bottom: 1.25rem;
@@ -235,7 +256,12 @@ p code, li code, td code, th code, .why-box code {
 .spec-table {
   width: 100%;
   border-collapse: collapse;
-  background: var(--bg-washi);
+  background-color: var(--bg-washi);
+  background-image:
+    linear-gradient(rgba(255, 254, 238, 0.06), rgba(255, 254, 238, 0.06)),
+    url('../images/shiroan-texture.jpg?v=3');
+  background-repeat: repeat;
+  background-size: 380px 380px;
   border: 1px solid rgba(116, 83, 80, 0.35);
   margin-bottom: 1.25rem;
   font-size: 0.86rem;
@@ -251,7 +277,12 @@ p code, li code, td code, th code, .why-box code {
 
 .spec-table th {
   width: 28%;
-  background: rgba(233, 222, 187, 0.55);
+  background-color: var(--bg-sand);
+  background-image:
+    linear-gradient(rgba(233, 222, 187, 0.45), rgba(233, 222, 187, 0.45)),
+    url('../images/shiroan-texture.jpg?v=3');
+  background-repeat: repeat;
+  background-size: 380px 380px;
   font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 600;
@@ -260,7 +291,12 @@ p code, li code, td code, th code, .why-box code {
 
 /* Code Snippet Card */
 .snippet-card {
-  background: var(--bg-washi);
+  background-color: var(--bg-washi);
+  background-image:
+    linear-gradient(rgba(255, 254, 238, 0.06), rgba(255, 254, 238, 0.06)),
+    url('../images/shiroan-texture.jpg?v=3');
+  background-repeat: repeat;
+  background-size: 380px 380px;
   border: 1px solid rgba(116, 83, 80, 0.45);
   border-top: 3px solid var(--accent-akane);
   box-shadow: 4px 4px 0 var(--ink-brown);
@@ -269,7 +305,12 @@ p code, li code, td code, th code, .why-box code {
 }
 
 .snippet-header {
-  background: var(--bg-sand);
+  background-color: var(--bg-sand);
+  background-image:
+    linear-gradient(rgba(233, 222, 187, 0.45), rgba(233, 222, 187, 0.45)),
+    url('../images/shiroan-texture.jpg?v=3');
+  background-repeat: repeat;
+  background-size: 380px 380px;
   padding: 0.75rem 1.1rem;
   border-bottom: 1px solid rgba(116, 83, 80, 0.25);
 }
@@ -294,7 +335,12 @@ p code, li code, td code, th code, .why-box code {
   padding: 0.8rem 1.1rem;
   font-size: 0.86rem;
   color: var(--ink-enji);
-  background: var(--bg-washi);
+  background-color: var(--bg-washi);
+  background-image:
+    linear-gradient(rgba(255, 254, 238, 0.06), rgba(255, 254, 238, 0.06)),
+    url('../images/shiroan-texture.jpg?v=3');
+  background-repeat: repeat;
+  background-size: 380px 380px;
   border-bottom: 1px solid var(--bg-sand);
 }
 
@@ -322,6 +368,106 @@ body.in-drawer .page-wrap {
   padding: 1.25rem 1.1rem 2.5rem;
 }
 
+/* Custom editorial scrollbar */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(116, 83, 80, 0.65) var(--bg-sand);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: var(--bg-sand);
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(116, 83, 80, 0.022) 0px,
+      rgba(116, 83, 80, 0.022) 1px,
+      transparent 1px,
+      transparent 6px
+    ),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E");
+  border-left: 1px solid rgba(116, 83, 80, 0.12);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(116, 83, 80, 0.56);
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 254, 238, 0.055) 0px,
+      rgba(255, 254, 238, 0.055) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(60, 28, 32, 0.065) 0px,
+      rgba(60, 28, 32, 0.065) 1px,
+      transparent 1px,
+      transparent 6px
+    ),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  border: 2px solid var(--bg-sand);
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(200, 98, 92, 0.82);
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 254, 238, 0.075) 0px,
+      rgba(255, 254, 238, 0.075) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(103, 50, 59, 0.055) 0px,
+      rgba(103, 50, 59, 0.055) 1px,
+      transparent 1px,
+      transparent 6px
+    ),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--ink-enji);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  pre {
+    scrollbar-color: rgba(242, 206, 121, 0.45) #1a1214;
+  }
+}
+
+pre::-webkit-scrollbar-track {
+  background-color: #1a1214;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 254, 238, 0.03) 0px,
+    rgba(255, 254, 238, 0.03) 1px,
+    transparent 1px,
+    transparent 6px
+  );
+  border-left: none;
+}
+
+pre::-webkit-scrollbar-thumb {
+  background-color: var(--ink-brown);
+  border: 2px solid #1a1214;
+}
+
+pre::-webkit-scrollbar-thumb:hover {
+  background-color: var(--accent-akane);
+}
+
 /* Print / PDF Optimization */
 @page {
   size: A4;
@@ -331,6 +477,7 @@ body.in-drawer .page-wrap {
 @media print {
   body {
     background: #FFFFFF;
+    background-image: none;
     color: #2B171A;
     font-size: 9.8pt;
     line-height: 1.5;

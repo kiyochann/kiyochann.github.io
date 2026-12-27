@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>02 ShootingGame 実装・設計解説 | 前田清斗</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/code-page.css" />
+  </head>
+  <body>
+    <script>
+      if (window.self !== window.top) document.body.classList.add('in-drawer');
+    </script>
+
+    <main class="page-wrap">
+      <article class="hero-card">
+        <div class="hero-bar">
+          <div class="hero-bar-left">
+            <span class="accent-dash" aria-hidden="true"></span>
+            <span class="hero-index">02</span>
+            <span>·</span>
+            <span>2.5D Shooting</span>
+          </div>
+          <a
+            href="https://github.com/kiyochann/ShootingGame"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hero-repo"
+          >
+            github.com/kiyochann/ShootingGame ↗
+          </a>
+        </div>
+        <div class="hero-body">
+          <h1 class="work-title">ShootingGame（AI不使用/クラス設計）</h1>
+          <p class="work-summary">
+            学年末課題（2026年3〜4月ごろ・制作期間2カ月）として、AIを使わず Siv3D（C++）で完全に自力で作り切った
+            2.5Dシューティングゲーム。Unityなどのゲームエンジンに頼らず、いくつかの基底クラスに共通処理を集約する
+            オブジェクト指向設計で、スポーン管理・当たり判定・奥行き描画・無敵時間まで基盤から実装しました。
+          </p>
+          <p class="tag-row">
+            C++ · Siv3D v0.6.16 · オブジェクト指向設計 · AI不使用 · 個人開発（2026年3〜4月 / 2カ月）
+          </p>
+        </div>
+      </article>
+
+      <section class="section-block">
+        <p class="section-eyebrow">01. Architecture &amp; Intent</p>
+        <h2 class="section-heading">設計の意図とクラス構造</h2>
+        <div class="washi-box akane-top">
+          <p class="box-label">基底クラスへの集約と、エンジンなしで「なぜ動くのか」を説明できる構造</p>
+          <p>
+            ゲームに登場するものをすべて <code>Entity</code>、マップのレイヤー要素をすべて <code>Map</code>
+            という基底クラスで統一的に扱う設計にしました。更新処理や被弾処理のように種類ごとに振る舞いが変わる部分は
+            純粋仮想関数で切り替え、描画・当たり判定・無敵時間・攻撃クールタイム・方向別アニメーションといった共通の仕組みは
+            基底クラスに集約して重複を抑えています。
+          </p>
+          <ul>
+            <li><strong>2Dでも3軸座標（x / y / z）と単一サイズ基準</strong>：横（<code>x</code>）・奥行き（<code>z</code>）・高さ／ジャンプ（<code>y</code>）の3軸と共通の <code>size</code> を各Entityに持たせ、描画では <code>(x, z - y)</code> に浮かせることで影 <code>(x, z)</code> との奥行き感を表現。見た目の大きさと当たり判定の考え方を一致させ、判定の複雑化を防ぎました。</li>
+            <li><strong>状態を <code>enum class</code> で管理</strong>：向き（<code>directions</code>）、取得データ種別（<code>modes</code>）、オブジェクト種別（<code>entityTypes</code>）を列挙型で定義し、マジックナンバーを減らして可読性と判定の明確さを高めています。</li>
+            <li><strong>無敵時間・クールタイムの共通化</strong>：プレイヤーにも敵にも必要な無敵時間（<code>isIFrames</code> / <code>IFramesTime</code>）と攻撃クールタイム（<code>attackCoolTime</code>）をタイマー方式で基底クラスに持たせ、種類ごとに時間だけを変えられる構造にしました。</li>
+            <li><strong>4方向の画像配列とアニメーション</strong>：<code>directionImgs[4]</code> に左・右・上・下の各方向テクスチャ配列を保持し、<code>animationTime</code> / <code>animationTimer</code> で切り替えることで向きと見た目を一致させています。</li>
+            <li><strong>自前のゲーム基盤</strong>：ゲームエンジンを使わず、固定長配列 <code>Entity* entity[ENTITY_MAX]</code> による生成・破棄、<code>isUsed</code> フラグによる使用状態管理、<code>z</code> 値での描画順ソート、HP・撃破数・経過時間表示まで一から実装しました。</li>
+          </ul>
+        </div>
+
+        <table class="spec-table">
+          <tbody>
+            <tr>
+              <th><code>Entity</code><br>基底クラス</th>
+              <td>純粋仮想関数 <code>UpDate()</code> / <code>HitProcessing()</code>、共通の <code>Init()</code> / <code>Draw()</code> / <code>CollisionCheck()</code> / <code>GetData()</code> / <code>GetIsUsed()</code> を保持。座標・サイズ・HP・向き・アニメ・無敵時間・攻撃クールタイムを一元管理。</td>
+            </tr>
+            <tr>
+              <th><code>Player</code> / <code>Enemy</code><br><code>Attack</code></th>
+              <td><code>Entity</code> を継承。<code>Player</code> は WASD 移動・Space ジャンプ・左Shift 攻撃と被弾時の無敵処理、<code>Enemy</code> はランダム目標への移動とプレイヤー方向への攻撃、<code>Attack</code> は 4方向弾の移動と種別に応じた消滅処理を実装。</td>
+            </tr>
+            <tr>
+              <th><code>enum class</code><br>定義群</th>
+              <td><code>directions</code>（left / right / back / front）、<code>modes</code>（<code>GetData()</code> の取得項目）、<code>entityTypes</code>（player / playerAttack / enemy / enemyAttack）で状態と種別を明示。</td>
+            </tr>
+            <tr>
+              <th><code>Map</code> / <code>MapTile</code><br><code>MapAnimation</code></th>
+              <td>純粋仮想関数 <code>draw(int drawLayerNumber_)</code> を持つマップ基底クラス。5レイヤー構成で背景タイルとアニメーション＆敵スポーン判定レイヤーを統一的に管理。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section-block">
+        <p class="section-eyebrow">02. Code Walkthrough</p>
+        <h2 class="section-heading">主要実装コード解説</h2>
+
+        <div class="snippet-card">
+          <div class="snippet-header">
+            <h3 class="snippet-title">1. Entity基底クラスと enum class による状態・種別の一元管理</h3>
+            <p class="snippet-path">JisakuShootingGame/Entity.hpp (L15-L71)</p>
+          </div>
+          <div class="why-box">
+            <span class="why-label">設計意図</span>
+            プレイヤー・敵・弾をすべて <code>Entity*</code> 配列で統一的に回せるよう、共通状態と
+            共通操作を基底クラスへ集約。種別ごとに異なる <code>UpDate()</code> と <code>HitProcessing()</code>
+            のみを純粋仮想関数とし、<code>enum class</code> で向き・データ取得モード・Entity種別の意味をコード上で明確にしています。
+          </div>
+          <pre><code>enum class directions {
+	left = 0,
+	right = 1,
+	back = 2,
+	front = 3
+};
+
+enum class modes {
+	modeX,
+	modeY,
+	modeZ,
+	modeSize,
+	modeEntityType,
+	modeHp,
+	modeDirection,
+	modeAttackFlag
+};
+
+enum class entityTypes {
+	player,
+	playerAttack,
+	enemy,
+	enemyAttack
+};
+
+class Entity {
+public:
+	void Init(double x_, double y_, double z_, double size_, int hp_, int entityType_, EntityAnimationImgs img_[], int texNum_, double animationTime_, bool isUsed_, int direction_, double attackCoolTime_);
+	virtual void UpDate() = 0;
+	void Draw();
+	double GetData(int mode_);
+	bool GetIsUsed();
+	bool CollisionCheck(Entity* entity_);
+	virtual void HitProcessing(int targertType_) = 0;
+protected:
+	Imgs directionImgs[4];//[方向].img[number]
+	double x = 0, y = 0, z = 0;
+	double size = 0;
+	int hp = 0;
+	int direction = 0;//0:左 1:右 2:上 3:下
+	int texNum = 0;
+	int entityType = 0;
+	int animationNumber = 0;
+	double animationTime = 0;
+	double animationTimer = 0;
+	bool isUsed = false;
+	bool isIFrames = false;
+	double IFramesTime = 1;
+	double IFramesTimer = 0;
+
+	//攻撃
+	bool attackFlag = false;
+	double attackCoolTime = 1;
+	double attackCoolTimer = 0;
+};</code></pre>
+        </div>
+
+        <div class="snippet-card">
+          <div class="snippet-header">
+            <h3 class="snippet-title">2. 2D画面での3軸描画（高さ・影表現）・無敵点滅・サイズ基準AABB判定</h3>
+            <p class="snippet-path">JisakuShootingGame/Entity.cpp (L23-L27, L65-L83)</p>
+          </div>
+          <div class="why-box">
+            <span class="why-label">設計意図</span>
+            2D描画でありながら <code>x</code>（横）・<code>z</code>（奥行き）・<code>y</code>（ジャンプ等の高さ）を持たせ、
+            描画位置を <code>(x, z - y)</code> にずらすことで地面の影 <code>(x, z)</code> から浮き上がる表現を実現。
+            <code>IFramesTimer</code> の偶数・奇数周期で点滅を描きつつ、当たり判定も 3軸すべてを <code>size</code> 基準で統一して複雑化を防いでいます。
+          </div>
+          <pre><code>void Entity::Draw() {
+	if (isUsed) {
+		if((int)(IFramesTimer * 10) % 2 &lt; 1)directionImgs[direction].imgs[animationNumber].draw(x, z - y);
+	}
+}
+
+bool Entity::CollisionCheck(Entity* entity_){
+
+	double    targetX = entity_-&gt;GetData((int)modes::modeX);
+	double    targetY = entity_-&gt;GetData((int)modes::modeY);
+	double    targetZ = entity_-&gt;GetData((int)modes::modeZ);
+	double targetSize = entity_-&gt;GetData((int)modes::modeSize);
+
+	if (
+		x &lt;= targetX + targetSize &amp;&amp; x + size &gt;= targetX &amp;&amp;//x軸
+		y &lt;= targetY + targetSize &amp;&amp; y + size &gt;= targetY &amp;&amp;//y軸
+		z &lt;= targetZ + targetSize &amp;&amp; z + size &gt;= targetZ   //z軸
+		)
+	{
+		return true;
+	}
+
+	return false;
+}</code></pre>
+        </div>
+
+        <div class="snippet-card">
+          <div class="snippet-header">
+            <h3 class="snippet-title">3. entityTypes ベースで誤爆を防ぐ攻撃の被弾処理</h3>
+            <p class="snippet-path">JisakuShootingGame/Attack.cpp (L52-L65)</p>
+          </div>
+          <div class="why-box">
+            <span class="why-label">設計意図</span>
+            <code>playerAttack</code> と <code>enemyAttack</code> を <code>entityTypes</code> で明確に分けているため、
+            「味方の攻撃が味方に当たらない」「敵同士の弾で消えない」といった判定をシンプルな種別分岐だけで記述できます。
+          </div>
+          <pre><code>void Attack::HitProcessing(int targetType_) {
+	switch (entityType) {
+	case (int)entityTypes::playerAttack:
+		if (targetType_ == (int)entityTypes::enemy || targetType_ == (int)entityTypes::enemyAttack) {
+			hp = 0;
+		}
+		break;
+	case (int)entityTypes::enemyAttack:
+		if (targetType_ == (int)entityTypes::player || targetType_ == (int)entityTypes::playerAttack) {
+			hp = 0;
+		}
+		break;
+	}
+}</code></pre>
+        </div>
+
+        <div class="snippet-card">
+          <div class="snippet-header">
+            <h3 class="snippet-title">4. エンジンなしのスポーン管理と奥行き（z）ソート描画</h3>
+            <p class="snippet-path">JisakuShootingGame/Main.cpp (L13-L38, L329-L364)</p>
+          </div>
+          <div class="why-box">
+            <span class="why-label">設計意図</span>
+            空いているスロット（<code>entity_[i] == nullptr</code>）を探して種別ごとの派生クラスを生成・初期化する
+            <code>SpawnEntity()</code> と、奥行き座標 <code>modeZ</code> に応じて描画順を並べ替える処理を自前で実装。
+            影を <code>(modeX, modeZ)</code> に描いた直後に <code>Entity::Draw()</code> を呼ぶことで、2.5Dの重なりとジャンプの高さを自然に表現しています。
+          </div>
+          <pre><code>void SpawnEntity(Entity* entity_[], double x_, double y_, double z_, double size_, int hp_, EntityAnimationImgs img_[], int texNum_, double animationTime_, bool isUsed_, int entityType_, int direction_) {
+	for (int i = 0; i &lt; ENTITY_MAX; ++i) {
+		if (entity_[i] == nullptr) {
+			switch (entityType_) {
+			case (int)entityTypes::player:
+				entity_[i] = new Player();
+				break;
+			case (int)entityTypes::playerAttack:
+				entity_[i] = new Attack();
+				break;
+			case (int)entityTypes::enemy:
+				entity_[i] = new Enemy();
+				break;
+			case (int)entityTypes::enemyAttack:
+				entity_[i] = new Attack;
+				break;
+			}
+			entity_[i]-&gt;Init(x_, y_, z_, size_, hp_, entityType_, img_, texNum_, animationTime_, isUsed_,direction_, 0.5);
+			break;
+		}
+	}
+}
+
+// 奥行き（z）順にソートして重なり順を整え、ターゲット座標を敵へ渡す
+for (int i = 0; i &lt; ENTITY_MAX; ++i) {
+	for (int j = 0; j &lt; ENTITY_MAX; j++) {
+		if (entity[i] != nullptr &amp;&amp; entity[j] != nullptr) {
+			if (!entity[i]-&gt;GetIsUsed() &amp;&amp; !entity[j]-&gt;GetIsUsed())continue;
+
+			if (entity[i]-&gt;GetData((int)modes::modeZ) &lt;= entity[j]-&gt;GetData((int)modes::modeZ)) {
+				Entity* tmp = entity[i];
+				entity[i] = entity[j];
+				entity[j] = tmp;
+			}
+
+			Enemy* e = dynamic_cast&lt;Enemy*&gt;(entity[i]);
+			Player* p = dynamic_cast&lt;Player*&gt;(entity[j]);
+			if (e &amp;&amp; p) {
+				e-&gt;GetTarget(entity[j]-&gt;GetData((int)modes::modeX), entity[j]-&gt;GetData((int)modes::modeZ));
+			}
+		}
+	}
+}
+
+// レイヤー3で地面の影を描いた後に各Entityを描画
+if (l == 3) {
+	for (int i = 0; i &lt; ENTITY_MAX; ++i) {
+		if (entity[i] != nullptr) {
+			shadow.draw(entity[i]-&gt;GetData((int)modes::modeX), entity[i]-&gt;GetData((int)modes::modeZ));
+			entity[i]-&gt;Draw();
+		}
+	}
+}</code></pre>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
