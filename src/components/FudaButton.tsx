@@ -16,6 +16,7 @@ interface FudaButtonProps {
   catchInfo?: FudaLandingInfo;
   onClick: () => void;
   impulseKey?: number;
+  softImpulseKey?: number;
   tabIndex?: number;
   ariaHidden?: boolean;
   paperRef?: RefObject<HTMLButtonElement | null>;
@@ -61,6 +62,7 @@ export function FudaButton({
   catchInfo,
   onClick,
   impulseKey = 0,
+  softImpulseKey = 0,
   tabIndex,
   ariaHidden,
   paperRef
@@ -97,6 +99,8 @@ export function FudaButton({
   const nextGustGapRef = useRef(75);
   const resetTimerRef = useRef<number | null>(null);
   const prevImpulseRef = useRef(impulseKey);
+  const prevSoftImpulseRef = useRef(softImpulseKey);
+  const softDirRef = useRef(1);
   const prevCatchKeyRef = useRef(catchInfo?.key ?? 0);
   const prevHasPaperRef = useRef(hasPaper);
 
@@ -168,6 +172,30 @@ export function FudaButton({
     }, 125);
     return () => window.clearTimeout(timer);
   }, [impulseKey, hasPaper, shouldReduceMotion, rawSway, rawPaperFlutter]);
+
+  // Breeze impulse when cards fade into view (coupled cord + paper lag + faint vertical tug)
+  useEffect(() => {
+    if (softImpulseKey === prevSoftImpulseRef.current) return;
+    prevSoftImpulseRef.current = softImpulseKey;
+    if (shouldReduceMotion || !hasPaper) return;
+
+    softDirRef.current *= -1;
+    const sign = softDirRef.current;
+    rawSway.set(sign * (4.4 + Math.random() * 2.2));
+    rawPaperFlutter.set(-sign * (4.8 + Math.random() * 2.8));
+    rawSnagTug.set(1.2 + Math.random() * 0.7);
+    const tugTimer = window.setTimeout(() => {
+      rawSnagTug.set(0);
+    }, 85);
+    const timer = window.setTimeout(() => {
+      rawSway.set(0);
+      rawPaperFlutter.set(0);
+    }, 155);
+    return () => {
+      window.clearTimeout(tugTimer);
+      window.clearTimeout(timer);
+    };
+  }, [softImpulseKey, hasPaper, shouldReduceMotion, rawSway, rawPaperFlutter, rawSnagTug]);
 
   // Gentle cord recoil when wind blows the paper off this cord
   useEffect(() => {

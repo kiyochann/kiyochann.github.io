@@ -11,7 +11,7 @@ import {
 import { ArchitectureDiagram } from './components/ArchitectureDiagram';
 import { FudaButton, FudaWindTransfer, type FudaLandingInfo } from './components/FudaButton';
 import { MediaPreview } from './components/MediaPreview';
-import { FadeIn, HeroDepthLayer, SectionReveal } from './components/SectionReveal';
+import { FadeIn, FudaCardReveal, HeroDepthLayer } from './components/SectionReveal';
 import { SelfPRDrawer } from './components/SelfPRDrawer';
 import { SoftSticky } from './components/SoftSticky';
 import { WorkDrawer } from './components/WorkDrawer';
@@ -45,6 +45,7 @@ export default function App() {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [aboutPrInView, setAboutPrInView] = useState(false);
   const [fudaImpulse, setFudaImpulse] = useState(0);
+  const [cardBreezeKey, setCardBreezeKey] = useState(0);
   const [fudaFlying, setFudaFlying] = useState(false);
   const [headerCatch, setHeaderCatch] = useState<FudaLandingInfo>({
     key: 0,
@@ -68,7 +69,15 @@ export default function App() {
   const headerBarRef = useRef<HTMLDivElement>(null);
   const scrollProgressRef = useRef<HTMLDivElement>(null);
 
+  const lastCardBreezeRef = useRef(0);
+
   const nudgeFuda = () => setFudaImpulse((n) => n + 1);
+  const triggerCardBreeze = () => {
+    const now = performance.now();
+    if (now - lastCardBreezeRef.current < 420) return;
+    lastCardBreezeRef.current = now;
+    setCardBreezeKey((n) => n + 1);
+  };
 
   const teamCount = archiveWorks.filter((w) => w.category === 'team').length;
   const soloCount = archiveWorks.filter((w) => w.category === 'solo').length;
@@ -389,6 +398,7 @@ export default function App() {
                   paperRef={headerFudaPaperRef}
                   onClick={openPrDrawer}
                   impulseKey={fudaImpulse}
+                  softImpulseKey={cardBreezeKey}
                   tabIndex={aboutPrInView || fudaFlying ? -1 : 0}
                   ariaHidden={aboutPrInView || fudaFlying}
                 />
@@ -498,7 +508,7 @@ export default function App() {
                     <div
                       style={{ animationDelay: '70ms' }}
                       onClick={() => openWorkDrawer(pickupWork)}
-                      className={`animate-washi-enter group flex-1 cursor-pointer border-2 bg-[#FFFEEE] transition-tactile flex flex-col ${
+                      className={`animate-fuda-enter group flex-1 cursor-pointer border-2 bg-[#FFFEEE] transition-tactile flex flex-col ${
                         activeWork?.id === pickupWork.id
                           ? 'border-[#C8625C] ring-2 ring-[#C8625C]/45 shadow-[8px_8px_0_#C8625C]'
                           : 'border-[#745350]/50 shadow-[6px_6px_0_#745350] hover:border-[#C8625C] hover:shadow-[8px_8px_0_#C8625C]'
@@ -593,8 +603,13 @@ export default function App() {
                       key={work.id}
                       className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center border-t border-[#745350]/20 pt-12"
                     >
-                      <FadeIn
-                        delay={reversed ? 0.16 : 0}
+                      <FudaCardReveal
+                        delay={reversed ? 0.14 : 0}
+                        tilt={reversed ? 2.9 : -2.9}
+                        y={28}
+                        rotateX={11}
+                        duration={0.44}
+                        onReveal={triggerCardBreeze}
                         className={`lg:col-span-7 ${reversed ? 'lg:order-2' : ''}`}
                       >
                         <div
@@ -619,7 +634,7 @@ export default function App() {
                             </span>
                           </div>
                         </div>
-                      </FadeIn>
+                      </FudaCardReveal>
 
                       <FadeIn
                         delay={reversed ? 0 : 0.16}
@@ -805,10 +820,14 @@ export default function App() {
                   {filteredArchive.map((work, idx) => {
                     const isOpen = activeWork?.id === work.id;
                     return (
-                      <FadeIn
+                      <FudaCardReveal
                         key={work.id}
-                        delay={(idx % 3) * 0.13}
-                        duration={0.88}
+                        delay={(idx % 3) * 0.11}
+                        tilt={[-3.3, 1.9, 3.1][idx % 3]}
+                        y={28}
+                        rotateX={12}
+                        duration={0.42}
+                        onReveal={triggerCardBreeze}
                         className="flex"
                       >
                         <article
@@ -855,7 +874,7 @@ export default function App() {
                           </span>
                         </div>
                         </article>
-                      </FadeIn>
+                      </FudaCardReveal>
                     );
                   })}
                 </div>
@@ -945,7 +964,7 @@ export default function App() {
 
                       <div
                         key={activeArchivePreview.id}
-                        className="animate-content-settle border border-[#745350]/35 bg-[#FFFEEE] p-5 space-y-4"
+                        className="animate-fuda-settle border border-[#745350]/35 bg-[#FFFEEE] p-5 space-y-4"
                       >
                         <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#E9DEBB] pb-3">
                           <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#67323B]">
@@ -1043,7 +1062,14 @@ export default function App() {
                 </FadeIn>
               </div>
 
-              <FadeIn delay={0.12}>
+              <FudaCardReveal
+                delay={0.12}
+                tilt={-1.2}
+                y={22}
+                rotateX={6.5}
+                duration={0.42}
+                onReveal={triggerCardBreeze}
+              >
               <div className="border border-[#745350]/40 bg-[#FFFEEE] shadow-[6px_6px_0_#745350]">
                 <div
                   className={`grid grid-cols-1 sm:grid-cols-2 ${
@@ -1167,12 +1193,19 @@ export default function App() {
                   </div>
                 )}
               </div>
-              </FadeIn>
+              </FudaCardReveal>
 
               {currentArchCase?.showDiagram && (
-                <FadeIn delay={0.1}>
+                <FudaCardReveal
+                  delay={0.1}
+                  tilt={1.15}
+                  y={20}
+                  rotateX={6}
+                  duration={0.42}
+                  onReveal={triggerCardBreeze}
+                >
                   <ArchitectureDiagram />
-                </FadeIn>
+                </FudaCardReveal>
               )}
             </div>
           </section>
@@ -1228,6 +1261,7 @@ export default function App() {
                       paperRef={aboutFudaPaperRef}
                       onClick={openPrDrawer}
                       impulseKey={fudaImpulse}
+                      softImpulseKey={cardBreezeKey}
                       tabIndex={!aboutPrInView || fudaFlying ? -1 : 0}
                       ariaHidden={!aboutPrInView || fudaFlying}
                     />
@@ -1336,7 +1370,14 @@ export default function App() {
 
           {/* 05. CONTACT */}
           <section id="contact" className="scroll-mt-16 border-t border-dashed border-[#C8625C]/40 py-18 lg:py-22">
-            <SectionReveal className="px-5 sm:px-8 lg:px-12">
+            <div className="px-5 sm:px-8 lg:px-12">
+              <FudaCardReveal
+                tilt={-1.05}
+                y={22}
+                rotateX={6.5}
+                duration={0.42}
+                onReveal={triggerCardBreeze}
+              >
               <div className="border border-[#67323B]/40 bg-[#745350] text-[#FFFEEE] shadow-[6px_6px_0_#67323B] p-6 sm:p-10">
                 <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
                   <FadeIn className="lg:col-span-6 space-y-4" delay={0}>
@@ -1402,7 +1443,8 @@ export default function App() {
                   </FadeIn>
                 </div>
               </div>
-            </SectionReveal>
+              </FudaCardReveal>
+            </div>
           </section>
         </div>
       </main>
