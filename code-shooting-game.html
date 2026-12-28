@@ -65,6 +65,7 @@
             <li><strong>無敵時間・クールタイムの共通化</strong>：プレイヤーにも敵にも必要な無敵時間（<code>isIFrames</code> / <code>IFramesTime</code>）と攻撃クールタイム（<code>attackCoolTime</code>）をタイマー方式で基底クラスに持たせ、種類ごとに時間だけを変えられる構造にしました。</li>
             <li><strong>4方向の画像配列とアニメーション</strong>：<code>directionImgs[4]</code> に左・右・上・下の各方向テクスチャ配列を保持し、<code>animationTime</code> / <code>animationTimer</code> で切り替えることで向きと見た目を一致させています。</li>
             <li><strong>自前のゲーム基盤</strong>：ゲームエンジンを使わず、固定長配列 <code>Entity* entity[ENTITY_MAX]</code> による生成・破棄、<code>isUsed</code> フラグによる使用状態管理、<code>z</code> 値での描画順ソート、HP・撃破数・経過時間表示まで一から実装しました。</li>
+            <li><strong>Map基底クラスによる地形・レイヤー管理</strong>：マップも <code>Entity</code> と同じ考え方で、<code>Map</code> 基底クラスから作っています。<code>Map</code> はレイヤー番号、使用中フラグ（10×18のタイル配列）、タイルサイズ（32）を持ち、描画（<code>draw</code>）を純粋仮想関数にしています。これを継承して、静的なタイルを描く <code>MapTile</code> と、アニメーションするタイルを扱う <code>MapAnimation</code> に分けました。レイヤー番号で描画順を制御できるので、背景・前景の重なりを後から調整しやすい構成です。動くもの（<code>Entity</code>）と地形（<code>Map</code>）の両方を基底クラスで統一したことで、ゲーム全体の見通しが良くなっています。</li>
           </ul>
         </div>
 
@@ -84,7 +85,7 @@
             </tr>
             <tr>
               <th><code>Map</code> / <code>MapTile</code><br><code>MapAnimation</code></th>
-              <td>純粋仮想関数 <code>draw(int drawLayerNumber_)</code> を持つマップ基底クラス。5レイヤー構成で背景タイルとアニメーション＆敵スポーン判定レイヤーを統一的に管理。</td>
+              <td>レイヤー番号・使用中フラグ（10×18のタイル配列）・タイルサイズ（32）と純粋仮想関数 <code>draw(int drawLayerNumber_)</code> を持つマップ基底クラス。静的タイルを描く <code>MapTile</code> とアニメーションタイルを扱う <code>MapAnimation</code> に分け、5レイヤー構成で背景・前景の描画順および敵スポーン判定レイヤーを統一的に管理。</td>
             </tr>
           </tbody>
         </table>

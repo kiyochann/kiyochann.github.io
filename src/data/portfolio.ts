@@ -147,6 +147,11 @@ export const WORKS: WorkItem[] = [
       {
         title: '2D画面上での疑似3軸（X/Y/Z）サイズモデル',
         detail: '各エンティティに3軸サイズを持たせることで2.5D空間の当たり判定複雑化を抑制'
+      },
+      {
+        title: 'Map基底クラスによる地形・レイヤー管理',
+        detail:
+          'マップもMap基底クラスを継承したMapTile（静的タイル）とMapAnimation（アニメーションタイル）で構成し、レイヤー番号で描画順を制御しています。'
       }
     ],
     implPoints: [
